@@ -85,6 +85,25 @@ baseline does not apply to this repo.
 
 ---
 
+## Phase 0 gap report (Dec 3, 2026)
+
+The full report is `docs/phase-0-gap-report.md` (branch `feat/phase-0-gap-report`, not merged). It answers RW-O01 to RW-O12. Its recommendations are **proposed** [P] until Ian decides; the [O] rows below stay open until then.
+
+| ID | Recommendation in the report |
+|---|---|
+| RW-O01 | No blocking gap found. Auth, database, queues, mail, S3 storage, broadcasting, and testing are all in the beta. 2FA and passkeys are unverified, and Laravel has published no missing-features list. |
+| RW-O02 | Keep the Python ADK service as a separate service behind the AgentRunner seam. Do not port it in Phase 0. Revisit at the Phase 4 gate. |
+| RW-O03 | Laravel Cloud for the Rust app from Phase 1; keep the Python agent service and the old PHP app on lax. Cloud pricing still needs a check. |
+| RW-O04 | Build now on the beta, keep early phases small, move no live data until stable. Re-ask at the Phase 4 gate if stable has not shipped. |
+| RW-O05 | Inventoried in the report (section 6). Rebuild the same shapes as Rust models; the schema can carry over. Teams are a name, an org, and a member list. |
+| RW-O06 | Solved by the framework, not a patch. Axum and Tokio serve requests concurrently, so the single-process deadlock cannot happen the same way. Prove it in spike S5. |
+| RW-O07 | Decide when the first component batch lands (Phase 1). Not a Phase 0 blocker. |
+| RW-O08 | `cargo test` plus the framework's isolated full-stack tests for Rust; Vitest for the React side, to confirm in spike S8. |
+| RW-O09 | Inertia live props plus broadcasting cover the known cases. No persistent-connection surface identified yet. |
+| RW-O10 | Vite Plus, per the official install docs. Token wiring is a Phase 1 spike item. |
+| RW-O11 | No pgvector in the old app at all. Retrieval today is trigram similarity plus ILIKE. pgvector is a future decision, not a migration need. |
+| RW-O12 | Open question, unchanged. Decide before any drafting work. |
+
 ## Open questions
 
 ### Carried from Spec 013 (still open, stop conditions stand)
