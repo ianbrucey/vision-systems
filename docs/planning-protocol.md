@@ -48,6 +48,10 @@ Execution, and Freeze finalizes matrix cells and architecture tests.
 - **Pre-mortem** - what could break · what we're assuming · what we don't
   know yet.
 - **Non-goals** - explicit exclusions.
+- **Documentation review** - for every framework feature the brief
+  touches, the Laravel Rust docs (and the OpenUI docs where relevant)
+  checked, with URL and version. Anything undocumented is listed as [O],
+  never guessed. A brief without this section is incomplete.
 - **Authorship** - the orchestrator drafts the Brief; the assigned agent
   reviews it and appends concerns (especially the pre-mortem); the product
   owner approves. The executing agent never writes its own Verdicts.
@@ -67,6 +71,11 @@ and a **protected files** list the feature must not edit. Record the
 baseline: test count, `cargo fmt --check`, `cargo clippy`, asset build.
 Decide up front whether cleaning baseline debt is in scope; if not, do not
 fix it mid-feature.
+
+Archaeology also produces a **documentation review table**: framework
+feature · doc URL and version · what the docs say · verified or not. A
+feature whose framework behavior is not in the docs records that as [O]
+and stops or defers; it does not guess.
 
 ### State 3 - Council artifacts (relay race; each inherits the previous)
 
@@ -126,8 +135,12 @@ entry.
 5. **No completion without a green Verdict.** Never weaken an assertion to get green.
 6. **Authorization and audit are part of every spec.** A feature touching
    restricted data ships its rules and matrix cells in the Council artifacts.
-7. **Search before building framework features** - verify the documented
-   Laravel Rust API, don't trust memory.
+7. **Documentation review before building** - for every framework
+   feature, verify the documented Laravel Rust API in the
+   version-matched docs and record the URL and version in the
+   archaeology doc; never code framework APIs from memory, and never
+   guess on undocumented behavior. Laravel Rust is in beta: if a
+   capability is unverified, say so and stop.
 8. **Never touch the live database.** Workers run migrations and seeds only
    against dedicated test databases. Running migrations or seeds against a
    live database is forbidden.
@@ -152,3 +165,6 @@ Ported Dec 3, 2026 from the old PHP app's `docs/Planning_Protocol.md`
 translated to React/Inertia; Pest/PHPStan/Pint references were translated
 to `cargo test` / `cargo clippy` / `cargo fmt`. The RFI anchor in claims
 became a blueprint anchor.
+
+Amended Dec 3, 2026 at Ian's direction: documentation review is now a
+named step in the brief, the archaeology doc, and Commandment 7.

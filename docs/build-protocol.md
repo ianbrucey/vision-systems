@@ -44,6 +44,12 @@ drafting work is distributed.
 - **Contracts before code.** Routes, service interfaces, data fields,
   authorization requirements, error behavior, events, and outputs are
   settled before tickets.
+- **Documentation review before design.** For every framework feature a
+  brief touches, check the version-matched Laravel Rust docs (and the
+  OpenUI docs for generative UI) and record the doc URL and version.
+  Build to what the docs say. Anything the docs do not cover is an [O]
+  item, never a guess. Laravel Rust is in beta and its APIs may change;
+  memory and habit from Laravel PHP are not a source.
 - **Fixtures before logic.** Test scenarios exist before implementation so
   agents build against the same facts.
 - **Backend-out tickets.** Schema and domain seams precede transport, UI,
@@ -172,7 +178,11 @@ Required sections:
 5. **Evidence:** fixtures, known examples, and source requirements.
 6. **Pre-mortem:** likely failure, assumption, unknown, and mitigation.
 7. **Non-goals:** explicit exclusions.
-8. **Approval:** status, approver, and date.
+8. **Documentation review:** the framework features the brief touches,
+   the docs checked for each (URL and version), and anything undocumented
+   listed as [O]. A brief that names a framework feature without a
+   docs check is incomplete.
+9. **Approval:** status, approver, and date.
 
 A builder never writes the verdict that will judge its own work. The planner
 owns verdicts; the builder may challenge them before approval.
@@ -186,7 +196,19 @@ owns verdicts; the builder may challenge them before approval.
 - Which architectural doors must the feature use?
 - Which files will change, and who owns them?
 - What is the baseline test, style, static-analysis, and build status?
-- Which version-matched framework documentation was checked?
+- Which framework documentation was checked, and what did it say?
+
+Archaeology produces a **documentation review table** alongside the
+files-to-touch table:
+
+| Framework feature | Doc URL and version | What the docs say | Verified? |
+|---|---|---|---|
+| <e.g. auth, queues, Inertia props> | <URL, version> | <behavior as documented> | yes / no, with the [O] it raises |
+
+A feature whose framework behavior is not in the docs records that as
+[O] and stops or defers; it does not guess. Undocumented behavior is
+proven by a spike in Phase 0 style, not by writing production code
+against it.
 
 The artifact ends with a **files-to-touch table** and a list of protected
 files the feature must not edit. In the rewrite, archaeology also covers the
@@ -625,6 +647,7 @@ The following should be approved before the first feature swarm begins:
 - [ ] Synthetic seed matter and adversarial authorization fixtures exist.
 - [ ] Drafting work is held until `drafting-architecture.md` is approved.
 - [ ] Initial feature briefs have verdicts written by the orchestrator and approved by the product owner.
+- [ ] Documentation review is recorded for every framework feature the briefs touch (doc URL and version; undocumented items are [O], not guesses).
 - [ ] Phase 0 gap report is written and Ian has given the go-ahead.
 
 ## 13. Immediate next artifacts
@@ -650,3 +673,8 @@ the translation map in §2. The order of work, the gates, and the decision
 discipline are unchanged. The old app's RFI-specific passages (Georgia DOT
 eRFI-002022-2027, closed Oct 28, 2026) were not carried over; the RFI
 requirements matrix stays in the old repo as archive.
+
+Amended Dec 3, 2026 at Ian's direction: documentation review is now a
+named step (foundation rule, brief section 8, archaeology table, approval
+checklist) so features are built to the version-matched Laravel Rust docs,
+not from memory or guesswork.
