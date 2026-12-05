@@ -107,6 +107,16 @@ The full report is `docs/phase-0-gap-report.md` (merged to main Dec 4, 2026, com
 | RW-O11 | No pgvector in the old app at all. Retrieval today is trigram similarity plus ILIKE. pgvector is a future decision, not a migration need. |
 | RW-O12 | Open question, unchanged. Decide before any drafting work. |
 
+### Spike S1 result (Dec 5, 2026) — [P]
+
+**Verdict: PASS.** The Laravel Rust scaffold builds, runs, and serves on lax. S1's deploy target is lax (RW-D04), not Laravel Cloud, so the gap report's Cloud pass bar is superseded for the target: the bar met is app live on lax on a staging port, migrations run, all gates green.
+
+- **What:** `laravel new --rust` (Laravel CLI 0.5.1, Rust 1.100.1, laravel-rust 0.2.0 resolved from the `0.2` requirement), package renamed `vision-systems`, deployed to lax as a release binary under systemd (`vision-rust-s1.service`), staging port 3101, loopback-only. Postgres database `vision_rust_s1` on lax, 3 scaffold migrations, 9 tables. No product features, no auth, no database wiring beyond the scaffold.
+- **Evidence:** `cargo test` 2 passed, 0 failed; `cargo fmt --check` clean; `cargo clippy --all-targets -- -D warnings` clean; `npm run build` green; `GET /` 200 (Inertia Welcome page, laravelVersion 0.2.0); `GET /up` 200; `GET /api/version` 200; built JS asset 200. PHP preview on 3100 still 200; agent service on 8100 and production PHP app on 8201 untouched. The 3100 takeover happens later, only when the Rust build is ready.
+- **Docs reviewed:** https://laravel.com/rust/docs (Installation, crawled Dec 5, 2026) and https://laravel.com/rust/docs/deployment (crawled Dec 5, 2026). Scaffold and deploy follow those pages; nothing was guessed from Laravel PHP habit.
+- **Finding:** Laravel Rust rejects a request whose Host header does not match `APP_URL` with a bare 400 and no message. The staging `APP_URL` is therefore `http://127.0.0.1:3101`. When the app takes over port 3100 behind Caddy, `APP_URL` becomes `https://vision.justicequest.pro`.
+- **Notes:** the first scaffold failed with no space left on the 512M `/tmp` tmpfs; re-ran outside `/tmp`. `cargo test` needs the test role to hold `CREATEDB` (the framework creates a per-test database). The release build took 19 minutes on the VM. The scaffold's `.github/workflows/ci.yml` is not in this branch: the push token lacks the `workflow` scope GitHub requires to create workflow files, so the file is held back on disk (untracked) until Ian grants that scope or adds it himself; all CI gates were run locally and pass.
+
 ## Open questions
 
 ### Carried from Spec 013 (still open, stop conditions stand)

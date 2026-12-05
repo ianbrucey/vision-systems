@@ -8,9 +8,7 @@ Vision Law is the first vertical pack. The agent is Ross.
 
 ## Status
 
-**Docs only. No product code yet, by Ian's decision (Dec 2, 2026).**
-
-This branch (`feat/phase-0-gap-report`) carries the Phase 0 gap report: `docs/phase-0-gap-report.md`, plus a link to it from `docs/decisions.md`. Phase 0 has not started, and no phase starts without Ian's go-ahead.
+**Spike S1 (scaffold and deploy) is done on this branch (`feat/spike-s1`):** the Laravel Rust 0.2.0 scaffold builds, passes all gates, and runs on lax on staging port 3101 (systemd `vision-rust-s1.service`, Postgres `vision_rust_s1`). No product code yet. The Phase 0 gap report is merged on main; see `docs/phase-0-gap-report.md` and the S1 result in `docs/decisions.md`. Nothing merges to main without Ian's go-ahead.
 
 - The rewrite roadmap (phases 0–6): `~/workspace/goals/vision-systems-agent-and-dashboard/files/vision-systems-rewrite-roadmap-2026-12-02.md`
 - The old PHP app stays live and untouched as the reference implementation
