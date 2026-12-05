@@ -36,6 +36,9 @@ that the new repo builds against.
 | 2026-12-02 | RW-D01 | **Rewrite on Laravel Rust, from zero.** Same schema and concepts (matters, calendars, documents, orgs); new codebase. Supersedes the Nov 22 no-Rust assessment. The old PHP app stays live as reference/fallback until the rewrite proves itself at a phase gate. | [D] |
 | 2026-12-02 | RW-D02 | **OpenUI is thesysdev/openui** (openui.com, MIT), the open standard for generative UI, for the rewrite's agent dashboard. wandb/openui is a prototyping tool, not the one. | [D] |
 | 2026-12-02 | RW-D03 | **Document-processing decisions:** schema per type as a type layer that grows as new types show up; granularity ladder document → page → section → paragraph/item → sentence/fact only where a fact feeds a computation, with provenance at every level; processing is page-parallel with per-page results and a review queue for bad pages; human post-processing deferred until we get there; Datalab stays the default OCR provider, Mistral OCR 4.1 to be tested on the same real pages. | [D] |
+| 2026-12-04 | RW-D04 | **Hosting is the existing server lax (172.235.37.44), not Laravel Cloud.** vision.justicequest.pro is served by Caddy reverse_proxy to 127.0.0.1:3100, where the PHP preview lives. The Rust build takes over port 3100 when it is ready; the domain and Caddy need no change. The agent service stays on 8100 on lax. Supersedes the Phase 0 report's Laravel Cloud recommendation (RW-O03). | [D] |
+| 2026-12-04 | RW-D05 | **Build now on the Laravel Rust 0.x beta.** Keep early phases small, move no live data until stable. Re-ask at the Phase 4 gate if stable has not shipped. | [D] |
+| 2026-12-04 | RW-D06 | **Phase 2 ships without two-factor authentication and passkeys.** The deferral is explicit (the old app has both). The spike confirms whether they exist in Laravel Rust. | [D] |
 
 ### Agent and model
 
@@ -87,7 +90,7 @@ baseline does not apply to this repo.
 
 ## Phase 0 gap report (Dec 3, 2026)
 
-The full report is `docs/phase-0-gap-report.md` (branch `feat/phase-0-gap-report`, not merged). It answers RW-O01 to RW-O12. Its recommendations are **proposed** [P] until Ian decides; the [O] rows below stay open until then.
+The full report is `docs/phase-0-gap-report.md` (merged to main Dec 4, 2026, commit d46a642). It answers RW-O01 to RW-O12. Its recommendations are **proposed** [P] until Ian decides; the [O] rows below stay open until then.
 
 | ID | Recommendation in the report |
 |---|---|
@@ -133,8 +136,8 @@ The full report is `docs/phase-0-gap-report.md` (branch `feat/phase-0-gap-report
 |---|---|---|
 | RW-O01 | Laravel Rust gap check: auth, teams/orgs, file storage and S3, queues, mail, OCR pipeline, document ingestion, agent service. Which gaps exist? | [O] |
 | RW-O02 | Agent service: keep the Python ADK service as-is behind the AgentRunner seam, or port it? Default is keep. | [O] |
-| RW-O03 | Hosting: Laravel Cloud (first-party Rust support) or the current servers (lax, jq, vis)? | [O] |
-| RW-O04 | Beta risk appetite: build on the 0.x beta now, or wait for stable in six to eight weeks? | [O] |
+| RW-O03 | Hosting: Laravel Cloud (first-party Rust support) or the current servers (lax, jq, vis)? | [D] — decided Dec 4, 2026 as RW-D04: lax, Rust build takes over port 3100. |
+| RW-O04 | Beta risk appetite: build on the 0.x beta now, or wait for stable in six to eight weeks? | [D] — decided Dec 4, 2026 as RW-D05: build now on the beta. |
 | RW-O05 | What exactly is already built for teams and organizations in the old app? | [O] |
 | RW-O06 | The old production limit (Ross cannot list matters live because the single-process preview deadlocks on lookup) gets re-decided in the rewrite rather than patched in the old app. | [O] |
 | RW-O07 | React component mapping: the exact directory, naming, and the mapping of each old `<x-ui.*>` / `<x-vs.*>` component to a React component. Decided when the first component batch lands. | [O] |
