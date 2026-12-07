@@ -1,0 +1,15 @@
+# 002 - Auth and Invite-Only Registration - Decisions
+
+| Date | ID | Decision | Status |
+|---|---|---|---|
+| 2026-12-04 | S2-D01 | **Invite model mirrors the old app exactly**: 7-day single-use invitations, SHA-256 token hash stored, plaintext token shown once on create and mailed, email-bound acceptance, identical 404 for invalid/expired/revoked/accepted tokens. | [D] |
+| 2026-12-04 | S2-D02 | **Registration is closed without a valid invitation token.** No open sign-up, no admin-created accounts outside the invite flow except the one-time setup command. | [D] |
+| 2026-12-04 | S2-D03 | **Fresh registration ends pending verification with no auto-login** (old app C-01). | [D] |
+| 2026-12-04 | S2-D11 | **Unverified users CAN log in; verification gates pages, not login.** CORRECTION to the first reading of C-07 (supersedes the "unverified cannot log in" row in S2-D03's original wording). Evidence: (1) the old app's Fortify login has no verification check (read on lax Dec 4: no `authenticateUsing`, no `EnsureEmailIsVerified` in the app code; Fortify's default login succeeds for unverified users); (2) the framework's verification flow is built on it (verification.md: "Guests are redirected to the login page; after signing in, `Redirect::intended` returns them to the verification link"), which only works if an unverified user can sign in; (3) with a login block, a newly registered user could never click their verification link, because the verify route requires an authenticated user. `RequireVerifiedEmail` gates `/dashboard`, `/admin/*`, and the invite-accept POST instead. | [D] |
+| 2026-12-04 | S2-D04 | **Admin check is `role == "org_admin"` within the user's own org**, enforced by policy on the invitation. Admin routes return 404 for non-admins (no existence leak). | [D] |
+| 2026-12-04 | S2-D05 | **First-admin bootstrap is the `setup:admin` console command.** It creates the first org and first admin only; it refuses to create a second org. The initial password comes from `VISION_SETUP_PASSWORD` when set, otherwise the account is created with a random unknown password and the command prints a one-time reset URL to the terminal. No password is ever written to the repo, a file, or a log. | [D] |
+| 2026-12-04 | S2-D06 | **Roles stay a plain string on the user in S2** (old app role names). No roles/permissions package in this spike. | [D] |
+| 2026-12-04 | S2-D07 | **Audit event persistence is deferred to S3.** S2 asserts denial behavior in tests but does not persist audit events, because the audit logger does not exist yet. | [O] |
+| 2026-12-04 | S2-D08 | **2FA/passkeys existence in Laravel Rust is unconfirmed** (no official doc found in the version-matched docs). Deferred by RW-D06; not built here. | [O] |
+| 2026-12-04 | S2-D09 | **`invitations.matter_id` is stored but not enforced** until matters exist in the rewrite. | [O] |
+| 2026-12-04 | S2-D10 | **`users` keeps the scaffold's auto-incrementing u64 id in S2.** The full UUID schema port is S7's job; invitations and organizations use uuid ids from the start. | [D] |

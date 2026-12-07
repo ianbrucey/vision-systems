@@ -1,0 +1,18 @@
+{% extends "laravel::mail.message" %}
+{% import "laravel::mail.components" as mail %}
+
+{% block content %}
+<p>You are invited to join <strong>{{ organization_name }}</strong> on Vision Systems as {{ role }}.</p>
+
+<p>Use the link below to create your account. The link expires on {{ expires_at }} and can only be used once.</p>
+
+{{ mail.button("Accept invitation", accept_url) }}
+
+<p>If you were not expecting this invitation, you can ignore this email.</p>
+{% endblock %}
+
+{% block subcopy %}
+{% call mail.subcopy() %}
+If the button does not work, copy this link into your browser: {{ accept_url }}
+{% endcall %}
+{% endblock %}
