@@ -1,7 +1,10 @@
-use laravel::model::{Faker, IntoCreate, create, factory, model};
+use laravel::auth::{Access, policy};
+use laravel::model::{Faker, HasMany, IntoCreate, create, factory, model};
 use laravel::str::Uuid;
 use laravel::time::Timestamp;
 use serde_json::Value;
+
+use crate::models::{AuditEvent, Team, User};
 
 #[model]
 pub struct Organization {
@@ -12,6 +15,11 @@ pub struct Organization {
     pub settings: Value,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
+
+    #[has_many(foreign_key = "org_id")]
+    pub teams: HasMany<Team>,
+    #[has_many(foreign_key = "org_id")]
+    pub audit_events: HasMany<AuditEvent>,
 }
 
 impl Organization {
@@ -41,5 +49,22 @@ impl OrganizationFactory {
             slug: format!("acme-law-{suffix}").to_lowercase(),
             settings: serde_json::json!({}),
         })
+    }
+}
+
+pub struct OrganizationPolicy;
+
+#[policy]
+impl OrganizationPolicy {
+    /// A user may view their own organization, never the System org.
+    /// Denied access returns 404, never 403 (S2-D11).
+    pub fn view(user: &User, organization: &Organization) -> Access {
+        if organization.id != Organization::system_id()
+            && user.org_id == Some(organization.id)
+        {
+            Access::allow()
+        } else {
+            Access::deny_as_not_found()
+        }
     }
 }
