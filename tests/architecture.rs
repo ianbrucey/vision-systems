@@ -1,0 +1,67 @@
+//! Architecture tests: invariants about the shape of the code itself.
+//! These are plain unit tests (no app boot, no database).
+
+use std::fs;
+use std::path::{Path, PathBuf};
+
+fn rust_files(dir: &Path) -> Vec<PathBuf> {
+    let mut files = Vec::new();
+    let mut stack = vec![dir.to_path_buf()];
+    while let Some(dir) = stack.pop() {
+        for entry in fs::read_dir(dir).unwrap() {
+            let entry = entry.unwrap();
+            let path = entry.path();
+            if path.is_dir() {
+                stack.push(path);
+            } else if path.extension().is_some_and(|ext| ext == "rs") {
+                files.push(path);
+            }
+        }
+    }
+    files.sort();
+    files
+}
+
+fn src_dir() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("src")
+}
+
+/// Audit rows are written only by `AuditLogger` (S3-D06). No other code
+/// may create or update audit rows, or touch the table in raw SQL. Reads
+/// (the audit log page) go through the model query builder and are allowed.
+/// The allowlist is the definition files: the logger itself, the model
+/// (definition plus its append-only guards), the org relation, and the
+/// module re-export.
+#[test]
+fn audit_events_are_written_only_by_the_audit_logger() {
+    let allowlist = [
+        src_dir().join("services/audit_logger.rs"),
+        src_dir().join("models/audit_event.rs"),
+        src_dir().join("models/organization.rs"),
+        src_dir().join("models/mod.rs"),
+    ];
+    let mut offenders = Vec::new();
+
+    for path in rust_files(&src_dir()) {
+        if allowlist.contains(&path) {
+            continue;
+        }
+        let contents = fs::read_to_string(&path).unwrap();
+        let rel = path.strip_prefix(src_dir()).unwrap().to_path_buf();
+        if contents.contains("create!(AuditEvent") {
+            offenders.push(format!("{rel:?}: creates AuditEvent rows"));
+        }
+        if contents.contains("update!(AuditEvent") {
+            offenders.push(format!("{rel:?}: updates AuditEvent rows"));
+        }
+        if contents.contains("\"audit_events\"") {
+            offenders.push(format!("{rel:?}: references the audit_events table in SQL"));
+        }
+    }
+
+    assert!(
+        offenders.is_empty(),
+        "audit writes outside the logger:\n{}",
+        offenders.join("\n")
+    );
+}

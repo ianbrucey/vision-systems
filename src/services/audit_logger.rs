@@ -10,6 +10,7 @@
 use laravel::db;
 use laravel::model::create;
 use laravel::str::Uuid;
+use laravel::time::{RoundMode, TimestampRound, Unit};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
@@ -98,7 +99,18 @@ impl AuditLogger {
                 .map(|event| event.row_hash)
                 .unwrap_or_else(|| GENESIS_HASH.to_owned());
 
-            let created_at = laravel::now();
+            // `created_at` is truncated to microseconds before hashing and
+            // inserting: Postgres `timestamptz` stores microseconds, so the
+            // hashed value must equal the stored value or the chain could
+            // never be re-verified from the stored rows.
+            let created_at = laravel::now()
+                .timestamp()
+                .round(
+                    TimestampRound::new()
+                        .smallest(Unit::Microsecond)
+                        .mode(RoundMode::Trunc),
+                )
+                .map_err(|error| laravel::Error::msg(error.to_string()))?;
             let row_hash = compute_row_hash(
                 &prev_hash,
                 input.event,

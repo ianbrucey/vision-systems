@@ -66,7 +66,10 @@ Algorithm (mirrors the old app):
 5. `row_hash = sha256(prev_hash | event | actor_id | created_at ISO-8601
    | canonical JSON payload)`, where canonical JSON sorts keys
    recursively, uses no whitespace, and never escapes slashes or
-   unicode.
+   unicode. `created_at` is truncated to microseconds before hashing and
+   inserting: Postgres `timestamptz` stores microseconds, so the hashed
+   value must equal the stored value or the chain could never be
+   re-verified from stored rows.
 6. Insert the row with `created_at = now()`. No update or delete path
    exists.
 
