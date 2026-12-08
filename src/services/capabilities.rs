@@ -10,19 +10,10 @@ use crate::models::User;
 
 /// Capability name → role names holding it, per the old app's matrix.
 pub const CAPABILITIES: &[(&str, &[&str])] = &[
-    (
-        "org.users.manage",
-        &["org_admin"],
-    ),
+    ("org.users.manage", &["org_admin"]),
     ("org.audit.view", &["org_admin"]),
-    (
-        "org.matters.create",
-        &["org_admin", "attorney"],
-    ),
-    (
-        "org.directory.view",
-        &["org_admin", "attorney", "paralegal", "viewer"],
-    ),
+    ("org.matters.create", &["org_admin", "attorney"]),
+    ("org.directory.view", &["org_admin", "attorney", "paralegal", "viewer"]),
     ("org.templates.publish", &["template_editor"]),
     ("org.holds.manage", &["legal_hold"]),
 ];

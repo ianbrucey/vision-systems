@@ -39,11 +39,7 @@ pub async fn show(Params(token): Params<String>, auth: Auth<User>) -> laravel::R
     ))
 }
 
-pub async fn accept(
-    auth: Auth<User>,
-    Params(token): Params<String>,
-    request: Request,
-) -> laravel::Result<Redirect> {
+pub async fn accept(auth: Auth<User>, Params(token): Params<String>, request: Request) -> laravel::Result<Redirect> {
     let Some(user) = auth.user().await? else {
         return Ok(Redirect::to("/login"));
     };

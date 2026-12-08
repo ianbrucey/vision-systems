@@ -149,11 +149,7 @@ pub async fn store(user: Authenticated<User>, form: ValidRequest<CreateInvitatio
     Ok(Redirect::back().with("invitationAcceptUrl", accept_url))
 }
 
-pub async fn destroy(
-    user: Authenticated<User>,
-    invitation: Invitation,
-    request: Request,
-) -> laravel::Result<Redirect> {
+pub async fn destroy(user: Authenticated<User>, invitation: Invitation, request: Request) -> laravel::Result<Redirect> {
     audit::deny_if_forbidden(
         &user,
         user.can(InvitationPolicy::delete, &invitation).await?,

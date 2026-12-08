@@ -112,11 +112,7 @@ impl AuditLogger {
             // never be re-verified from the stored rows.
             let created_at = laravel::now()
                 .timestamp()
-                .round(
-                    TimestampRound::new()
-                        .smallest(Unit::Microsecond)
-                        .mode(RoundMode::Trunc),
-                )
+                .round(TimestampRound::new().smallest(Unit::Microsecond).mode(RoundMode::Trunc))
                 .map_err(|error| laravel::Error::msg(error.to_string()))?;
             let row_hash = compute_row_hash(
                 &prev_hash,
@@ -126,11 +122,7 @@ impl AuditLogger {
                 &input.payload,
             );
 
-            let ip = input
-                .payload
-                .get("ip")
-                .and_then(Value::as_str)
-                .map(str::to_owned);
+            let ip = input.payload.get("ip").and_then(Value::as_str).map(str::to_owned);
             let user_agent = input
                 .payload
                 .get("user_agent")
@@ -160,13 +152,7 @@ impl AuditLogger {
 /// sha256 over `prev_hash|event|actor_id|created_at|canonical_json`,
 /// where `created_at` is ISO-8601 and the JSON is canonical: object keys
 /// sorted recursively, no whitespace, no escaping (001-D05).
-fn compute_row_hash(
-    prev_hash: &str,
-    event: &str,
-    actor_id: Option<u64>,
-    created_at: &str,
-    payload: &Value,
-) -> String {
+fn compute_row_hash(prev_hash: &str, event: &str, actor_id: Option<u64>, created_at: &str, payload: &Value) -> String {
     let actor_part = actor_id.map_or_else(String::new, |id| id.to_string());
     let preimage = format!(
         "{prev_hash}|{event}|{actor_part}|{created_at}|{}",
@@ -203,10 +189,7 @@ fn assert_no_privileged_keys(value: &Value) -> laravel::Result<()> {
         Value::Object(map) => {
             for (key, child) in map {
                 let lower = key.to_lowercase();
-                if BLOCKED_KEY_PARTS
-                    .iter()
-                    .any(|part| lower.contains(part))
-                {
+                if BLOCKED_KEY_PARTS.iter().any(|part| lower.contains(part)) {
                     return Err(laravel::Error::msg(format!(
                         "refusing to audit a payload containing key '{key}'"
                     )));

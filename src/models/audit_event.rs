@@ -1,6 +1,6 @@
 use laravel::auth::{Access, policy};
-use laravel::model::{BelongsTo, Hooks, model};
 use laravel::model::Changes;
+use laravel::model::{BelongsTo, Hooks, model};
 use laravel::str::Uuid;
 use laravel::time::Timestamp;
 use serde_json::Value;

@@ -39,10 +39,7 @@ pub async fn deny_if_forbidden(
     request: &Request,
 ) -> laravel::Result<()> {
     if !allowed {
-        AuditLogger::log(
-            LogInput::new(event, with_request(request, json!({}))).actor(user),
-        )
-        .await?;
+        AuditLogger::log(LogInput::new(event, with_request(request, json!({}))).actor(user)).await?;
         return Err(laravel::abort(404));
     }
     Ok(())

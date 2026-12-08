@@ -30,10 +30,7 @@ async fn issue_invitation(org: &Organization, admin: &User, email: &str) -> lara
 }
 
 async fn events_named(event: &str) -> laravel::Result<Vec<AuditEvent>> {
-    AuditEvent::query()
-        .filter(AuditEvent::event.eq(event))
-        .get()
-        .await
+    AuditEvent::query().filter(AuditEvent::event.eq(event)).get().await
 }
 
 fn extract_href(html: &str, needle: &str) -> String {
@@ -115,9 +112,7 @@ async fn a_logout_writes_auth_logout(app: Application) -> laravel::Result<()> {
 }
 
 #[laravel::test]
-async fn registration_writes_user_registered_and_invitation_accepted(
-    app: Application,
-) -> laravel::Result<()> {
+async fn registration_writes_user_registered_and_invitation_accepted(app: Application) -> laravel::Result<()> {
     let org = make_org().await?;
     let admin = make_admin(&org).await?;
     let (_invitation, token) = issue_invitation(&org, &admin, "invitee@example.com").await?;
@@ -222,9 +217,7 @@ async fn email_verification_writes_auth_email_verified(app: Application) -> lara
 }
 
 #[laravel::test]
-async fn accepting_an_invitation_writes_invitation_accepted(
-    app: Application,
-) -> laravel::Result<()> {
+async fn accepting_an_invitation_writes_invitation_accepted(app: Application) -> laravel::Result<()> {
     let org = make_org().await?;
     let admin = make_admin(&org).await?;
     let user = create!(User {
@@ -252,9 +245,7 @@ async fn accepting_an_invitation_writes_invitation_accepted(
 }
 
 #[laravel::test]
-async fn creating_an_invitation_writes_invitation_created(
-    app: Application,
-) -> laravel::Result<()> {
+async fn creating_an_invitation_writes_invitation_created(app: Application) -> laravel::Result<()> {
     let org = make_org().await?;
     let admin = make_admin(&org).await?;
 
@@ -277,9 +268,7 @@ async fn creating_an_invitation_writes_invitation_created(
 }
 
 #[laravel::test]
-async fn revoking_an_invitation_writes_invitation_revoked(
-    app: Application,
-) -> laravel::Result<()> {
+async fn revoking_an_invitation_writes_invitation_revoked(app: Application) -> laravel::Result<()> {
     let org = make_org().await?;
     let admin = make_admin(&org).await?;
     let (invitation, _token) = issue_invitation(&org, &admin, "newbie@example.com").await?;

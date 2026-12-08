@@ -59,9 +59,7 @@ impl OrganizationPolicy {
     /// A user may view their own organization, never the System org.
     /// Denied access returns 404, never 403 (S2-D11).
     pub fn view(user: &User, organization: &Organization) -> Access {
-        if organization.id != Organization::system_id()
-            && user.org_id == Some(organization.id)
-        {
+        if organization.id != Organization::system_id() && user.org_id == Some(organization.id) {
             Access::allow()
         } else {
             Access::deny_as_not_found()

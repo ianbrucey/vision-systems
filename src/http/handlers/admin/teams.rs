@@ -2,8 +2,8 @@ use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 use laravel::str::Uuid;
 use laravel::time::Timestamp;
-use laravel::validation::invalid;
 use laravel::validation::ValidRequest;
+use laravel::validation::invalid;
 use serde::Serialize;
 use serde_json::json;
 
@@ -87,10 +87,7 @@ pub async fn index(user: Authenticated<User>, request: Request) -> laravel::Resu
     ))
 }
 
-pub async fn store(
-    user: Authenticated<User>,
-    form: ValidRequest<CreateTeam>,
-) -> laravel::Result<Redirect> {
+pub async fn store(user: Authenticated<User>, form: ValidRequest<CreateTeam>) -> laravel::Result<Redirect> {
     audit::deny_if_forbidden(
         &user,
         user.can(TeamPolicy::create, ()).await?,
@@ -110,10 +107,7 @@ pub async fn store(
     AuditLogger::log(
         LogInput::new(
             "team.created",
-            audit::with_request(
-                form.request(),
-                json!({"team_id": team.id, "team_name": team.name}),
-            ),
+            audit::with_request(form.request(), json!({"team_id": team.id, "team_name": team.name})),
         )
         .actor(&user)
         .auditable("Team", team.id),
@@ -132,12 +126,7 @@ pub async fn show(user: Authenticated<User>, team: Team, request: Request) -> la
     )
     .await?;
 
-    let members = team
-        .members()
-        .query()
-        .order_by(User::name)
-        .get()
-        .await?;
+    let members = team.members().query().order_by(User::name).get().await?;
 
     let member_rows = members
         .into_iter()
@@ -218,11 +207,7 @@ pub async fn update(
     Ok(Redirect::back().with("status", format!("Team renamed to {}.", team.name)))
 }
 
-pub async fn destroy(
-    user: Authenticated<User>,
-    team: Team,
-    request: Request,
-) -> laravel::Result<Redirect> {
+pub async fn destroy(user: Authenticated<User>, team: Team, request: Request) -> laravel::Result<Redirect> {
     audit::deny_if_forbidden(
         &user,
         user.can(TeamPolicy::delete, &team).await?,
@@ -238,10 +223,7 @@ pub async fn destroy(
     AuditLogger::log(
         LogInput::new(
             "team.deleted",
-            audit::with_request(
-                &request,
-                json!({"team_id": team_id, "team_name": team_name}),
-            ),
+            audit::with_request(&request, json!({"team_id": team_id, "team_name": team_name})),
         )
         .actor(&user)
         .auditable("Team", team_id),
@@ -289,7 +271,10 @@ pub async fn add_member(
         .await?;
         Ok(Redirect::back().with("status", format!("{} added to {}.", member.name, team.name)))
     } else {
-        Ok(Redirect::back().with("status", format!("{} is already a member of {}.", member.name, team.name)))
+        Ok(Redirect::back().with(
+            "status",
+            format!("{} is already a member of {}.", member.name, team.name),
+        ))
     }
 }
 

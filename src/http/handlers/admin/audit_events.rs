@@ -80,15 +80,9 @@ pub async fn index(
     let actors = if actor_ids.is_empty() {
         Vec::new()
     } else {
-        User::query()
-            .filter(User::id.is_in(&actor_ids))
-            .get()
-            .await?
+        User::query().filter(User::id.is_in(&actor_ids)).get().await?
     };
-    let actor_emails: HashMap<u64, String> = actors
-        .into_iter()
-        .map(|actor| (actor.id, actor.email))
-        .collect();
+    let actor_emails: HashMap<u64, String> = actors.into_iter().map(|actor| (actor.id, actor.email)).collect();
 
     let rows = events
         .into_iter()
@@ -96,9 +90,7 @@ pub async fn index(
             id: event.id,
             event: event.event,
             actor_id: event.actor_id,
-            actor_email: event
-                .actor_id
-                .and_then(|id| actor_emails.get(&id).cloned()),
+            actor_email: event.actor_id.and_then(|id| actor_emails.get(&id).cloned()),
             auditable_type: event.auditable_type,
             auditable_id: event.auditable_id,
             ip: event.ip,

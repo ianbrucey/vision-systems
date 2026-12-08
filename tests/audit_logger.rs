@@ -16,9 +16,7 @@ async fn make_admin(org: &Organization) -> laravel::Result<User> {
 /// stored row with an independent canonical-JSON implementation written
 /// from the contract, not copied from the logger.
 fn expected_row_hash(event: &AuditEvent) -> String {
-    let actor_part = event
-        .actor_id
-        .map_or_else(String::new, |id| id.to_string());
+    let actor_part = event.actor_id.map_or_else(String::new, |id| id.to_string());
     let preimage = format!(
         "{}|{}|{}|{}|{}",
         event.prev_hash,
@@ -37,13 +35,7 @@ fn canonical_json(value: &Value) -> String {
             keys.sort_unstable();
             let parts: Vec<String> = keys
                 .iter()
-                .map(|key| {
-                    format!(
-                        "{}:{}",
-                        serde_json::to_string(key).unwrap(),
-                        canonical_json(&map[*key])
-                    )
-                })
+                .map(|key| format!("{}:{}", serde_json::to_string(key).unwrap(), canonical_json(&map[*key])))
                 .collect();
             format!("{{{}}}", parts.join(","))
         }
@@ -56,20 +48,16 @@ fn canonical_json(value: &Value) -> String {
 }
 
 #[laravel::test]
-async fn it_chains_hashes_across_rows_for_one_org(
-    _app: Application,
-) -> laravel::Result<()> {
+async fn it_chains_hashes_across_rows_for_one_org(_app: Application) -> laravel::Result<()> {
     let org = make_org().await?;
     let admin = make_admin(&org).await?;
 
     let first = AuditLogger::log(
-        LogInput::new("team.created", json!({"team_id": "t1", "team_name": "Discovery"}))
-            .actor(&admin),
+        LogInput::new("team.created", json!({"team_id": "t1", "team_name": "Discovery"})).actor(&admin),
     )
     .await?;
     let second = AuditLogger::log(
-        LogInput::new("team.updated", json!({"team_id": "t1", "team_name": "Discovery II"}))
-            .actor(&admin),
+        LogInput::new("team.updated", json!({"team_id": "t1", "team_name": "Discovery II"})).actor(&admin),
     )
     .await?;
 
@@ -84,9 +72,7 @@ async fn it_chains_hashes_across_rows_for_one_org(
 }
 
 #[laravel::test]
-async fn it_hashes_the_payload_independently_of_key_order(
-    _app: Application,
-) -> laravel::Result<()> {
+async fn it_hashes_the_payload_independently_of_key_order(_app: Application) -> laravel::Result<()> {
     let org = make_org().await?;
     let admin = make_admin(&org).await?;
 
@@ -107,9 +93,7 @@ async fn it_hashes_the_payload_independently_of_key_order(
 }
 
 #[laravel::test]
-async fn it_rejects_privileged_payload_keys_at_any_depth(
-    _app: Application,
-) -> laravel::Result<()> {
+async fn it_rejects_privileged_payload_keys_at_any_depth(_app: Application) -> laravel::Result<()> {
     let org = make_org().await?;
     let admin = make_admin(&org).await?;
 
@@ -123,10 +107,7 @@ async fn it_rejects_privileged_payload_keys_at_any_depth(
     .await;
     assert!(result.is_err(), "a token key must be rejected");
 
-    let result = AuditLogger::log(
-        LogInput::new("team.created", json!({"PASSWORD": "hunter2"})).actor(&admin),
-    )
-    .await;
+    let result = AuditLogger::log(LogInput::new("team.created", json!({"PASSWORD": "hunter2"})).actor(&admin)).await;
     assert!(result.is_err(), "matching is case-insensitive");
 
     assert_eq!(AuditEvent::query().count().await?, 0);
@@ -138,17 +119,14 @@ async fn it_resolves_the_org_from_the_actor(_app: Application) -> laravel::Resul
     let org = make_org().await?;
     let admin = make_admin(&org).await?;
 
-    let event =
-        AuditLogger::log(LogInput::new("auth.login", json!({})).actor(&admin)).await?;
+    let event = AuditLogger::log(LogInput::new("auth.login", json!({})).actor(&admin)).await?;
     assert_eq!(event.org_id, org.id);
     assert_eq!(event.actor_id, Some(admin.id));
     Ok(())
 }
 
 #[laravel::test]
-async fn it_falls_back_to_the_system_org_without_an_actor(
-    _app: Application,
-) -> laravel::Result<()> {
+async fn it_falls_back_to_the_system_org_without_an_actor(_app: Application) -> laravel::Result<()> {
     let event = AuditLogger::log(LogInput::new("auth.login.failed", json!({}))).await?;
     assert_eq!(event.org_id, Organization::system_id());
     assert_eq!(event.actor_id, None);
@@ -156,9 +134,7 @@ async fn it_falls_back_to_the_system_org_without_an_actor(
 }
 
 #[laravel::test]
-async fn it_stores_ip_and_user_agent_from_the_payload(
-    _app: Application,
-) -> laravel::Result<()> {
+async fn it_stores_ip_and_user_agent_from_the_payload(_app: Application) -> laravel::Result<()> {
     let org = make_org().await?;
     let admin = make_admin(&org).await?;
 

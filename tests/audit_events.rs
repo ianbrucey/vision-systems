@@ -36,16 +36,11 @@ async fn an_org_admin_can_view_the_audit_log(app: Application) -> laravel::Resul
 }
 
 #[laravel::test]
-async fn a_non_admin_is_denied_and_the_denial_is_audited(
-    app: Application,
-) -> laravel::Result<()> {
+async fn a_non_admin_is_denied_and_the_denial_is_audited(app: Application) -> laravel::Result<()> {
     let org = make_org().await?;
     let user = make_user(&org, "attorney").await?;
 
-    app.get("/admin/audit-events")
-        .acting_as(&user)
-        .await
-        .assert_not_found();
+    app.get("/admin/audit-events").acting_as(&user).await.assert_not_found();
 
     let denials = AuditEvent::query()
         .filter(AuditEvent::event.eq("audit.view.denied"))
@@ -98,14 +93,8 @@ async fn the_actor_filter_narrows_by_email(app: Application) -> laravel::Result<
     let org = make_org().await?;
     let admin_a = make_admin(&org).await?;
     let admin_b = make_admin(&org).await?;
-    AuditLogger::log(
-        LogInput::new("team.created", json!({"team_name": "Alpha"})).actor(&admin_a),
-    )
-    .await?;
-    AuditLogger::log(
-        LogInput::new("team.created", json!({"team_name": "Beta"})).actor(&admin_b),
-    )
-    .await?;
+    AuditLogger::log(LogInput::new("team.created", json!({"team_name": "Alpha"})).actor(&admin_a)).await?;
+    AuditLogger::log(LogInput::new("team.created", json!({"team_name": "Beta"})).actor(&admin_b)).await?;
 
     let local_part = admin_b.email.split('@').next().unwrap();
     app.get(format!("/admin/audit-events?actor={local_part}"))
@@ -118,9 +107,7 @@ async fn the_actor_filter_narrows_by_email(app: Application) -> laravel::Result<
 }
 
 #[laravel::test]
-async fn system_org_events_do_not_leak_into_an_orgs_log(
-    app: Application,
-) -> laravel::Result<()> {
+async fn system_org_events_do_not_leak_into_an_orgs_log(app: Application) -> laravel::Result<()> {
     let org = make_org().await?;
     let admin = make_admin(&org).await?;
     AuditLogger::log(LogInput::new("auth.login.failed", json!({}))).await?;
@@ -139,11 +126,7 @@ async fn the_log_paginates_at_twenty_five(app: Application) -> laravel::Result<(
     let admin = make_admin(&org).await?;
     for number in 1..=26 {
         AuditLogger::log(
-            LogInput::new(
-                "team.created",
-                json!({"team_name": format!("Team-{number:02}")}),
-            )
-            .actor(&admin),
+            LogInput::new("team.created", json!({"team_name": format!("Team-{number:02}")})).actor(&admin),
         )
         .await?;
     }

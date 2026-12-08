@@ -21,11 +21,7 @@ pub async fn create_team(org_id: Uuid, name: String) -> laravel::Result<Team> {
 
 /// True when a team with this name already exists in the org, ignoring the
 /// team with `except_id` when renaming.
-pub async fn name_taken(
-    org_id: Uuid,
-    name: &str,
-    except_id: Option<Uuid>,
-) -> laravel::Result<bool> {
+pub async fn name_taken(org_id: Uuid, name: &str, except_id: Option<Uuid>) -> laravel::Result<bool> {
     let mut query = Team::query().filter(Team::org_id.eq(org_id));
     query = query.filter(Team::name.eq(name));
     if let Some(id) = except_id {

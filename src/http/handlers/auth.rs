@@ -90,15 +90,11 @@ pub async fn login(auth: Auth<User>, login: ValidRequest<Login>) -> laravel::Res
             rate_limit::hit(&key, limit).await?;
             // The actor is the matched user when the email exists, else
             // none with the System org (S3-D06).
-            let matched =
-                User::first_where(User::email.eq(login.email.to_lowercase())).await?;
+            let matched = User::first_where(User::email.eq(login.email.to_lowercase())).await?;
             AuditLogger::log(
                 LogInput::new(
                     "auth.login.failed",
-                    audit::with_request(
-                        login.request(),
-                        json!({"email": login.email.to_lowercase()}),
-                    ),
+                    audit::with_request(login.request(), json!({"email": login.email.to_lowercase()})),
                 )
                 .actor_opt(matched.as_ref()),
             )
@@ -135,8 +131,7 @@ pub async fn logout(auth: Auth<User>, inertia: Inertia, request: Request) -> lar
     auth.logout().await?;
 
     AuditLogger::log(
-        LogInput::new("auth.logout", audit::with_request(&request, json!({})))
-            .actor_opt(signed_in.as_ref()),
+        LogInput::new("auth.logout", audit::with_request(&request, json!({}))).actor_opt(signed_in.as_ref()),
     )
     .await?;
 
@@ -215,10 +210,7 @@ pub async fn register(
     AuditLogger::log(
         LogInput::new(
             "user.registered",
-            audit::with_request(
-                form.request(),
-                json!({"email": user.email, "org_id": user.org_id}),
-            ),
+            audit::with_request(form.request(), json!({"email": user.email, "org_id": user.org_id})),
         )
         .actor(&user),
     )

@@ -65,9 +65,7 @@ async fn an_org_admin_can_create_and_list_teams(app: Application) -> laravel::Re
 }
 
 #[laravel::test]
-async fn a_duplicate_team_name_fails_validation_in_the_same_org(
-    app: Application,
-) -> laravel::Result<()> {
+async fn a_duplicate_team_name_fails_validation_in_the_same_org(app: Application) -> laravel::Result<()> {
     let org = make_org().await?;
     let admin = make_admin(&org).await?;
     make_team(&org, "Discovery").await?;
@@ -148,9 +146,7 @@ async fn an_org_admin_can_rename_a_team(app: Application) -> laravel::Result<()>
         .await
         .assert_redirect();
 
-    let renamed = Team::find(team.id)
-        .await?
-        .expect("the team still exists");
+    let renamed = Team::find(team.id).await?.expect("the team still exists");
     assert_eq!(renamed.name, "Discovery II");
 
     let events = audit_events_named("team.updated").await?;
