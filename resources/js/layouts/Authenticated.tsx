@@ -50,6 +50,12 @@ export default function Authenticated({ children }: { children: ReactNode }) {
                             >
                                 Invitations
                             </Link>
+                            <Link
+                                href="/admin/audit-events"
+                                className="text-[#93a4bd] hover:text-[#e8eef7]"
+                            >
+                                Audit log
+                            </Link>
                         </>
                     )}
                 </div>

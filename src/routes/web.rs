@@ -53,6 +53,8 @@ pub fn routes(route: &mut Router) {
                 route.delete("/teams/{team}", admin::teams::destroy);
                 route.post("/teams/{team}/members", admin::teams::add_member);
                 route.delete("/teams/{team}/members/{user}", admin::teams::remove_member);
+
+                route.get("/audit-events", admin::audit_events::index);
             });
         });
     });

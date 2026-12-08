@@ -49,17 +49,10 @@ struct MemberRow {
     role: Option<String>,
 }
 
-fn org_or_404(org_id: Option<Uuid>) -> laravel::Result<Uuid> {
-    match org_id {
-        Some(id) if id != Organization::system_id() => Ok(id),
-        _ => Err(laravel::abort(404)),
-    }
-}
-
 pub async fn index(user: Authenticated<User>) -> laravel::Result<Page> {
     user.authorize(TeamPolicy::view_any, ()).await?;
 
-    let org_id = org_or_404(user.org_id)?;
+    let org_id = audit::org_or_404(user.org_id)?;
     let organization = Organization::find(org_id).await?;
 
     let teams = Team::query()
@@ -94,7 +87,7 @@ pub async fn store(
 ) -> laravel::Result<Redirect> {
     user.authorize(TeamPolicy::create, ()).await?;
 
-    let org_id = org_or_404(user.org_id)?;
+    let org_id = audit::org_or_404(user.org_id)?;
 
     if team_actions::name_taken(org_id, &form.name, None).await? {
         invalid!(name => "A team with that name already exists in this organization.");
