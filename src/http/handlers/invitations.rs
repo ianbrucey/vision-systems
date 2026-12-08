@@ -2,10 +2,13 @@ use laravel::auth::Auth;
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 use laravel::validation::invalid;
+use serde_json::json;
 
 use crate::actions::invitations as invite_actions;
+use crate::http::handlers::audit;
 use crate::http::handlers::dashboard;
 use crate::models::{Organization, User};
+use crate::services::audit_logger::{AuditLogger, LogInput};
 
 pub async fn show(Params(token): Params<String>, auth: Auth<User>) -> laravel::Result<Page> {
     let Some(invitation) = invite_actions::find_usable_by_token(&token).await? else {
@@ -36,7 +39,11 @@ pub async fn show(Params(token): Params<String>, auth: Auth<User>) -> laravel::R
     ))
 }
 
-pub async fn accept(auth: Auth<User>, Params(token): Params<String>) -> laravel::Result<Redirect> {
+pub async fn accept(
+    auth: Auth<User>,
+    Params(token): Params<String>,
+    request: Request,
+) -> laravel::Result<Redirect> {
     let Some(user) = auth.user().await? else {
         return Ok(Redirect::to("/login"));
     };
@@ -49,7 +56,22 @@ pub async fn accept(auth: Auth<User>, Params(token): Params<String>) -> laravel:
         invalid!(invitation_token => "This invitation is not valid.");
     }
 
+    let invitation_id = invitation.id;
+    let invitation_email = invitation.email.clone();
     let user = invite_actions::accept(invitation, user).await?;
+
+    AuditLogger::log(
+        LogInput::new(
+            "invitation.accepted",
+            audit::with_request(
+                &request,
+                json!({"invitation_id": invitation_id, "email": invitation_email}),
+            ),
+        )
+        .actor(&user)
+        .auditable("Invitation", invitation_id),
+    )
+    .await?;
 
     // Sign in again so the session carries the user's new org and role.
     auth.login(&user).await?;

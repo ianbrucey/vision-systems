@@ -181,7 +181,8 @@ These calls are added to the S2 handlers; no flow behavior changes.
 | Password reset completed | `auth.password.reset` (`{email}`) | — |
 | Email verified | `auth.email.verified` (`{email}`) | — |
 | Invite created (admin) | `invitation.created` (`{invitation_id, email, role}`) | `invitation.create.denied` |
-| Invite revoked (admin) | `invitation.revoked` (`{invitation_id, email}`) | `invitation.view.denied` (list/create page denial) |
+| Invite list viewed (admin) | — | `invitation.view.denied` |
+| Invite revoked (admin) | `invitation.revoked` (`{invitation_id, email}`) | `invitation.delete.denied` |
 | Invite accepted | `invitation.accepted` (`{invitation_id, email}`) | Bad-token lookups are 404s without an actor; not audited (no org to attribute to) |
 
 Denial auditing pattern (S3-D07): the handler checks `user.can(...)`

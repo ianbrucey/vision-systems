@@ -49,8 +49,14 @@ struct MemberRow {
     role: Option<String>,
 }
 
-pub async fn index(user: Authenticated<User>) -> laravel::Result<Page> {
-    user.authorize(TeamPolicy::view_any, ()).await?;
+pub async fn index(user: Authenticated<User>, request: Request) -> laravel::Result<Page> {
+    audit::deny_if_forbidden(
+        &user,
+        user.can(TeamPolicy::view_any, ()).await?,
+        "team.view.denied",
+        &request,
+    )
+    .await?;
 
     let org_id = audit::org_or_404(user.org_id)?;
     let organization = Organization::find(org_id).await?;
@@ -85,7 +91,13 @@ pub async fn store(
     user: Authenticated<User>,
     form: ValidRequest<CreateTeam>,
 ) -> laravel::Result<Redirect> {
-    user.authorize(TeamPolicy::create, ()).await?;
+    audit::deny_if_forbidden(
+        &user,
+        user.can(TeamPolicy::create, ()).await?,
+        "team.manage.denied",
+        form.request(),
+    )
+    .await?;
 
     let org_id = audit::org_or_404(user.org_id)?;
 
@@ -111,8 +123,14 @@ pub async fn store(
     Ok(Redirect::back().with("status", format!("Team {} created.", team.name)))
 }
 
-pub async fn show(user: Authenticated<User>, team: Team) -> laravel::Result<Page> {
-    user.authorize(TeamPolicy::view, &team).await?;
+pub async fn show(user: Authenticated<User>, team: Team, request: Request) -> laravel::Result<Page> {
+    audit::deny_if_forbidden(
+        &user,
+        user.can(TeamPolicy::view, &team).await?,
+        "team.view.denied",
+        &request,
+    )
+    .await?;
 
     let members = team
         .members()
@@ -169,7 +187,13 @@ pub async fn update(
     team: Team,
     form: ValidRequest<UpdateTeam>,
 ) -> laravel::Result<Redirect> {
-    user.authorize(TeamPolicy::update, &team).await?;
+    audit::deny_if_forbidden(
+        &user,
+        user.can(TeamPolicy::update, &team).await?,
+        "team.manage.denied",
+        form.request(),
+    )
+    .await?;
 
     if team_actions::name_taken(team.org_id, &form.name, Some(team.id)).await? {
         invalid!(name => "A team with that name already exists in this organization.");
@@ -199,7 +223,13 @@ pub async fn destroy(
     team: Team,
     request: Request,
 ) -> laravel::Result<Redirect> {
-    user.authorize(TeamPolicy::delete, &team).await?;
+    audit::deny_if_forbidden(
+        &user,
+        user.can(TeamPolicy::delete, &team).await?,
+        "team.manage.denied",
+        &request,
+    )
+    .await?;
 
     let team_id = team.id;
     let team_name = team.name.clone();
@@ -226,7 +256,13 @@ pub async fn add_member(
     team: Team,
     form: ValidRequest<AddMember>,
 ) -> laravel::Result<Redirect> {
-    user.authorize(TeamPolicy::update_members, &team).await?;
+    audit::deny_if_forbidden(
+        &user,
+        user.can(TeamPolicy::update_members, &team).await?,
+        "team.manage.denied",
+        form.request(),
+    )
+    .await?;
 
     let Some(member) = User::find(form.user_id).await? else {
         return Err(laravel::abort(404));
@@ -263,7 +299,13 @@ pub async fn remove_member(
     user: User,
     request: Request,
 ) -> laravel::Result<Redirect> {
-    admin.authorize(TeamPolicy::update_members, &team).await?;
+    audit::deny_if_forbidden(
+        &admin,
+        admin.can(TeamPolicy::update_members, &team).await?,
+        "team.manage.denied",
+        &request,
+    )
+    .await?;
 
     let removed = team_actions::remove_member(&team, &user).await?;
 

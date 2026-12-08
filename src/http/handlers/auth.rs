@@ -10,8 +10,11 @@ use laravel::validation::ValidRequest;
 use laravel::validation::invalid;
 
 use crate::actions::invitations as invite_actions;
+use crate::http::handlers::audit;
 use crate::http::handlers::dashboard;
 use crate::models::{Organization, User};
+use crate::services::audit_logger::{AuditLogger, LogInput};
+use serde_json::json;
 
 #[laravel::input]
 #[validate(anyone)]
@@ -85,6 +88,21 @@ pub async fn login(auth: Auth<User>, login: ValidRequest<Login>) -> laravel::Res
         Ok(Some(user)) => user,
         Ok(None) => {
             rate_limit::hit(&key, limit).await?;
+            // The actor is the matched user when the email exists, else
+            // none with the System org (S3-D06).
+            let matched =
+                User::first_where(User::email.eq(login.email.to_lowercase())).await?;
+            AuditLogger::log(
+                LogInput::new(
+                    "auth.login.failed",
+                    audit::with_request(
+                        login.request(),
+                        json!({"email": login.email.to_lowercase()}),
+                    ),
+                )
+                .actor_opt(matched.as_ref()),
+            )
+            .await?;
             invalid!(email => "These credentials do not match our records.");
         }
         Err(error) => {
@@ -100,11 +118,27 @@ pub async fn login(auth: Auth<User>, login: ValidRequest<Login>) -> laravel::Res
     auth.login(&user).remember(login.remember).await?;
     rate_limit::clear(&key).await?;
 
+    AuditLogger::log(
+        LogInput::new(
+            "auth.login",
+            audit::with_request(login.request(), json!({"email": user.email})),
+        )
+        .actor(&user),
+    )
+    .await?;
+
     Ok(Redirect::intended(dashboard::show, ()))
 }
 
-pub async fn logout(auth: Auth<User>, inertia: Inertia) -> laravel::Result<Redirect> {
+pub async fn logout(auth: Auth<User>, inertia: Inertia, request: Request) -> laravel::Result<Redirect> {
+    let signed_in = auth.user().await?;
     auth.logout().await?;
+
+    AuditLogger::log(
+        LogInput::new("auth.logout", audit::with_request(&request, json!({})))
+            .actor_opt(signed_in.as_ref()),
+    )
+    .await?;
 
     inertia.clear_history();
 
@@ -148,7 +182,7 @@ pub async fn show_register(Query(query): Query<InviteToken>) -> laravel::Result<
 
 pub async fn register(
     verification: EmailVerification<User>,
-    Valid(form): Valid<Register>,
+    form: ValidRequest<Register>,
 ) -> laravel::Result<Redirect> {
     let Some(invitation) = invite_actions::find_usable_by_token(&form.invitation_token).await? else {
         invalid!(invitation_token => "This invitation is not valid.");
@@ -157,6 +191,9 @@ pub async fn register(
     if invitation.email.to_lowercase() != form.email.to_lowercase() {
         invalid!(invitation_token => "This invitation is not valid.");
     }
+
+    let invitation_id = invitation.id;
+    let invitation_email = invitation.email.clone();
 
     let user = db::transaction(async |_tx| {
         let user = create!(User {
@@ -173,6 +210,30 @@ pub async fn register(
 
         Ok(user)
     })
+    .await?;
+
+    AuditLogger::log(
+        LogInput::new(
+            "user.registered",
+            audit::with_request(
+                form.request(),
+                json!({"email": user.email, "org_id": user.org_id}),
+            ),
+        )
+        .actor(&user),
+    )
+    .await?;
+    AuditLogger::log(
+        LogInput::new(
+            "invitation.accepted",
+            audit::with_request(
+                form.request(),
+                json!({"invitation_id": invitation_id, "email": invitation_email}),
+            ),
+        )
+        .actor(&user)
+        .auditable("Invitation", invitation_id),
+    )
     .await?;
 
     verification.send_link(&user).await?;
@@ -214,9 +275,19 @@ pub async fn show_reset_password(
 
 pub async fn reset_password(
     passwords: Passwords<User>,
-    Valid(form): Valid<ResetPassword>,
+    form: ValidRequest<ResetPassword>,
 ) -> laravel::Result<Redirect> {
     passwords.reset(&form.email, &form.token, &form.password).await?;
+
+    let matched = User::first_where(User::email.eq(form.email.to_lowercase())).await?;
+    AuditLogger::log(
+        LogInput::new(
+            "auth.password.reset",
+            audit::with_request(form.request(), json!({"email": form.email.to_lowercase()})),
+        )
+        .actor_opt(matched.as_ref()),
+    )
+    .await?;
 
     Ok(redirect!(show_login).with("status", "Your password has been reset."))
 }

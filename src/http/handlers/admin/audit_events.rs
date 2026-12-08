@@ -5,11 +5,10 @@ use laravel::prelude::*;
 use laravel::str::Uuid;
 use laravel::time::Timestamp;
 use serde::Serialize;
-use serde_json::{Value, json};
+use serde_json::Value;
 
 use crate::http::handlers::audit;
 use crate::models::{AuditEvent, AuditEventPolicy, Organization, User};
-use crate::services::audit_logger::{AuditLogger, LogInput};
 
 #[laravel::query]
 pub struct AuditFilters {
@@ -39,17 +38,13 @@ pub async fn index(
 ) -> laravel::Result<Page> {
     // Denials on this page are audited (S3-D07): check `can` first, log
     // the denial, then answer 404.
-    if !user.can(AuditEventPolicy::view_any, ()).await? {
-        AuditLogger::log(
-            LogInput::new(
-                "audit.view.denied",
-                audit::with_request(&request, json!({})),
-            )
-            .actor(&user),
-        )
-        .await?;
-        return Err(laravel::abort(404));
-    }
+    audit::deny_if_forbidden(
+        &user,
+        user.can(AuditEventPolicy::view_any, ()).await?,
+        "audit.view.denied",
+        &request,
+    )
+    .await?;
 
     let org_id = audit::org_or_404(user.org_id)?;
     let organization = Organization::find(org_id).await?;

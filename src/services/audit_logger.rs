@@ -53,6 +53,13 @@ impl<'a> LogInput<'a> {
         self
     }
 
+    /// Set the actor when it may not exist (failed logins, anonymous
+    /// events). A `None` actor resolves to the System org.
+    pub fn actor_opt(mut self, actor: Option<&'a User>) -> Self {
+        self.actor = actor;
+        self
+    }
+
     pub fn auditable(mut self, kind: &'a str, id: Uuid) -> Self {
         self.auditable_type = Some(kind);
         self.auditable_id = Some(id);
