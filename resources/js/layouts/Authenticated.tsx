@@ -7,6 +7,7 @@ export default function Authenticated({ children }: { children: ReactNode }) {
     const { props } = usePage<SharedProps>();
     const user = props.auth.user;
     const { post } = useForm({});
+    const isOrgAdmin = user?.role === 'org_admin';
 
     return (
         <div className="min-h-screen bg-[#0b1220] text-[#e8eef7]">
@@ -30,6 +31,29 @@ export default function Authenticated({ children }: { children: ReactNode }) {
                     </button>
                 </div>
             </header>
+            <nav className="border-b border-[#22304d] bg-[#0f1930] px-4 py-2 text-sm sm:px-6">
+                <div className="mx-auto flex w-full max-w-3xl gap-5">
+                    <Link href="/dashboard" className="text-[#93a4bd] hover:text-[#e8eef7]">
+                        Dashboard
+                    </Link>
+                    {isOrgAdmin && (
+                        <>
+                            <Link
+                                href="/admin/teams"
+                                className="text-[#93a4bd] hover:text-[#e8eef7]"
+                            >
+                                Teams
+                            </Link>
+                            <Link
+                                href="/admin/invitations"
+                                className="text-[#93a4bd] hover:text-[#e8eef7]"
+                            >
+                                Invitations
+                            </Link>
+                        </>
+                    )}
+                </div>
+            </nav>
             <main className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">{children}</main>
         </div>
     );

@@ -22,7 +22,9 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
                 .foreign_id("user_id")
                 .references("users")
                 .cascade_on_delete();
-            table.timestamp("created_at");
+            // `.use_current()`: the framework's `attach` inserts only the
+            // two keys, so the DB fills `created_at` itself.
+            table.timestamp("created_at").use_current();
 
             table.primary(["team_id", "user_id"]);
             table.index(["user_id"]);

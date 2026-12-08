@@ -23,7 +23,7 @@ Unique index on `(org_id, name)`.
 |---|---|---|
 | `team_id` | uuid, FK `teams`, cascade on delete | |
 | `user_id` | bigint, FK `users`, cascade on delete | Users keep the scaffold's u64 id (S2-D10) |
-| `created_at` | timestamp | Membership only; no role on the pivot |
+| `created_at` | timestamp, DB default `now()` (`.use_current()`) | Membership only; no role on the pivot. The default exists because the framework's `attach` inserts only the two keys. |
 
 Composite primary key `(team_id, user_id)`. Index on `user_id`.
 

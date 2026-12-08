@@ -45,6 +45,14 @@ pub fn routes(route: &mut Router) {
                 route.get("/invitations", admin::invitations::index);
                 route.post("/invitations", admin::invitations::store);
                 route.delete("/invitations/{invitation}", admin::invitations::destroy);
+
+                route.get("/teams", admin::teams::index);
+                route.post("/teams", admin::teams::store);
+                route.get("/teams/{team}", admin::teams::show);
+                route.patch("/teams/{team}", admin::teams::update);
+                route.delete("/teams/{team}", admin::teams::destroy);
+                route.post("/teams/{team}/members", admin::teams::add_member);
+                route.delete("/teams/{team}/members/{user}", admin::teams::remove_member);
             });
         });
     });
