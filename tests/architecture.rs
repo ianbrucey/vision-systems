@@ -65,3 +65,21 @@ fn audit_events_are_written_only_by_the_audit_logger() {
         offenders.join("\n")
     );
 }
+
+/// The invite form must never default to the org_admin role. The role
+/// options list starts with org_admin (old-app matrix order), so a
+/// `roleOptions[0]` default silently invites every new user as an admin
+/// unless the inviter notices and changes it.
+#[test]
+fn invite_form_does_not_default_to_org_admin() {
+    let page = Path::new(env!("CARGO_MANIFEST_DIR")).join("resources/js/pages/admin/Invitations.tsx");
+    let contents = fs::read_to_string(&page).unwrap();
+    assert!(
+        !contents.contains("roleOptions[0]"),
+        "invite form defaults to roleOptions[0], which is org_admin"
+    );
+    assert!(
+        contents.contains("includes('attorney')"),
+        "invite form should default to the attorney role"
+    );
+}
