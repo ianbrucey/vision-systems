@@ -1,0 +1,80 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vision Systems Document Strategy Brief</title>
+<style>:root{--bg:#071826;--card:#0e324e;--card2:#123c5c;--ink:#eef7fb;--mut:#a9c6d4;--acc:#5fd3c6;--acc2:#7cc7ff;--warn:#ffc46b;--line:rgba(255,255,255,.13)}*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(900px 500px at 85% -10%,#17577c 0,transparent 60%),var(--bg);color:var(--ink);line-height:1.45}.wrap{max-width:1060px;margin:0 auto;padding:34px 20px 60px}.eyebrow{letter-spacing:.18em;text-transform:uppercase;font-size:12px;color:var(--acc);font-weight:700}h1{font-size:clamp(32px,6vw,54px);line-height:1.03;margin:10px 0 12px}.lede{font-size:19px;color:var(--mut);max-width:800px}section{margin-top:38px}h2{font-size:25px;margin:0 0 6px}.sub{color:var(--mut);margin:0 0 16px;max-width:820px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.card{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:18px}.card h3{margin:0 0 7px}.card p,.card li{color:var(--mut);font-size:14.5px}.card p{margin:0}ul{margin:0;padding-left:18px}li{margin:5px 0}li b,p b{color:var(--ink)}.tag{display:inline-block;font-size:11.5px;font-weight:750;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:999px;margin-bottom:10px;background:rgba(95,211,198,.16);color:var(--acc)}.tag.warn{background:rgba(255,196,107,.16);color:var(--warn)}.tag.blue{background:rgba(124,199,255,.16);color:var(--acc2)}.flow{display:flex;flex-wrap:wrap;gap:8px}.node{flex:1 1 100px;text-align:center;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:16px;padding:14px 8px}.node .ico{font-size:23px}.node h3{margin:6px 0 3px;font-size:14px}.node p{margin:0;color:var(--mut);font-size:12px}.arrow{align-self:center;color:var(--acc);font-weight:800}.ladder{display:grid;gap:8px}.rung{display:grid;grid-template-columns:190px 1fr;gap:14px;border:1px solid var(--line);border-radius:14px;padding:12px 16px;background:rgba(255,255,255,.045)}.rung b{color:var(--acc)}.rung span{color:var(--mut);font-size:14.5px}.callout{border:1px solid rgba(95,211,198,.45);background:rgba(95,211,198,.09);border-radius:18px;padding:18px}.callout p{color:var(--mut);margin:0}.foot{margin-top:42px;color:var(--mut);font-size:13px;border-top:1px solid var(--line);padding-top:16px}@media(max-width:560px){.rung{grid-template-columns:1fr;gap:3px}.arrow{display:none}}</style></head><body><div class="wrap">
+<div class="eyebrow">Vision Systems · Document strategy · December 22, 2026</div>
+<h1>Decisions before code.</h1>
+<p class="lede">The strategy brief owed since December 2, now written against Zuri's pass-down of your earlier work together. It answers your four pre-code questions, names the first build slice, and says plainly where I would sharpen both you and Zuri. Nothing here is code. Your approval of these calls is the gate.</p>
+
+<section><h2>The outcome</h2><p class="sub">A case of any type, completely queryable, auditable, traceable, and as deterministic as possible. Ross retrieves and cites, or flags the fact missing. He never recalls.</p>
+<div class="flow">
+<div class="node"><div class="ico">📥</div><h3>Upload</h3><p>quarantine, hash, dedup</p></div><div class="arrow">→</div>
+<div class="node"><div class="ico">🔎</div><h3>OCR + clean</h3><p>per page, confidence + geometry</p></div><div class="arrow">→</div>
+<div class="node"><div class="ico">🗂️</div><h3>Page-anchored store</h3><p>the spine, versioned</p></div><div class="arrow">→</div>
+<div class="node"><div class="ico">🧭</div><h3>Corpus index</h3><p>keyword + semantic, hybrid</p></div><div class="arrow">→</div>
+<div class="node"><div class="ico">🤖</div><h3>Grounded agent</h3><p>cites span IDs or abstains</p></div><div class="arrow">→</div>
+<div class="node"><div class="ico">👁️</div><h3>Human review</h3><p>confidence-gated queue</p></div><div class="arrow">→</div>
+<div class="node"><div class="ico">🧾</div><h3>Audit log</h3><p>every step, hash-chained</p></div>
+</div></section>
+
+<section><h2>1 · Schemas: a spine, then overlays</h2>
+<p class="sub"><b>My call: Zuri is right on storage, you are right on meaning.</b> A separate schema per document type up front is a tar pit, because sections vary by court and counsel and most fields never get computed on. But type meaning cannot wait either, or we re-parse everything later. So: one thin spine every document shares, cheap type and section-role labels from day one, and typed overlays only where a computation needs them.</p>
+<div class="grid">
+<div class="card"><span class="tag">The spine · every document</span><h3>Document → section → paragraph/item</h3><p>Each unit carries page, bounding box, span, OCR version, confidence, and correction overlay. This fuses the two halves we already own: Vision Law kept confidence and dropped geometry, GovServices Connect kept geometry and dropped confidence. The platform keeps both.</p></div>
+<div class="card"><span class="tag blue">Labels · day one, cheap</span><h3>Type + section role</h3><p>Pleading, motion, affidavit, order, letter, discovery, exhibit. Section roles like parties, jurisdiction, statement of facts, causes of action, argument. Labels, not tables, so a new type is a new label, not a migration.</p></div>
+<div class="card"><span class="tag warn">Overlays · only where computed</span><h3>Typed records, in order</h3><ul><li><b>Discovery responses first:</b> item number, matched request, objection, production link</li><li><b>Pleadings:</b> claims, defenses, elements</li><li><b>Orders:</b> directives, deadlines</li><li><b>Affidavits:</b> sworn assertions</li></ul></div>
+</div>
+<p class="sub" style="margin-top:14px">One addition to Zuri's version: a <b>party and entity registry from day one</b>. Your December 2 goal names every party a queryable record, and retrofitting identity across thousands of spans later is the expensive version of that decision.</p>
+</section>
+
+<section><h2>2 · Granularity: paragraph by default, fact by need</h2>
+<p class="sub">Finer than paragraph buys cost without determinism. Determinism lives in provenance, not extraction perfection.</p>
+<div class="ladder">
+<div class="rung"><b>Matter</b><span>Parties, claims, defenses, elements, deadlines. The computation layer sits here.</span></div>
+<div class="rung"><b>Document</b><span>Hash, type label, source, version chain. A re-ingest never destroys prior good state.</span></div>
+<div class="rung"><b>Page</b><span>Image, OCR artifact, per-page and per-word confidence. The unit of processing and resume.</span></div>
+<div class="rung"><b>Section</b><span>Heading, role label, page range. The unit of navigation and semantic search.</span></div>
+<div class="rung"><b>Paragraph / item ★</b><span><b style="color:var(--ink)">Default retrieval unit.</b> A real piece of the document, never an arbitrary text slice. Page, box, span, confidence, corrections as overlays, never overwriting OCR.</span></div>
+<div class="rung"><b>Sentence / fact</b><span>Only where a fact feeds a computation. See the sharpening below: a fact is not a smaller chunk.</span></div>
+<div class="rung"><b>Word</b><span>Kept inside the page OCR artifact for highlighting and confidence, not as database rows.</span></div>
+</div>
+<div class="callout" style="margin-top:16px"><p><b style="color:var(--ink)">My main sharpening, for the disposition engine you raised today:</b> a fact is an <b style="color:var(--ink)">assertion record</b>, not a sub-sentence chunk. One fact can be supported by spans in three documents and contradicted by a fourth. So facts link to evidence spans with a role (supports, contradicts, mentions), a status (alleged, established, disputed, unknown), actor, and date. Claims break into elements. Statutes and rules attach to elements as the test. Case law attaches as propositions about an element. Discovery requests link to the claim or defense and element they serve, rationale never invented, per your November 5 principle. That graph, fact to element to law, is what disposition computes over. Chunking alone never gets there.</p></div>
+</section>
+
+<section><h2>3 · Processing: 1,000 pages is 1,000 small jobs</h2>
+<p class="sub">Page-parallel, per-page stored artifacts, resumable at every step. A bad page is quarantined to the review queue, it never blocks the document.</p>
+<div class="grid">
+<div class="card"><span class="tag">Pipeline</span><h3>Idempotent per page</h3><ul><li>Split, hash each page, skip pages already done</li><li>OCR behind a provider interface: <b>Datalab default, Mistral OCR 4.1 tested on the same real pages</b>, per-block confidence is what makes the review queue work</li><li>Structure pass builds sections and paragraphs from geometry, not from raw text order</li><li>Index pass: full-text plus embeddings, hybrid search</li></ul></div>
+<div class="card"><span class="tag warn">Failure modes, named</span><h3>Nothing fails silently</h3><ul><li>Bad OCR page: quarantined with its confidence, document completes without it, queue shows it</li><li>Transient vs terminal errors classified; retries bounded, then a human sees it</li><li>Failed re-ingest never overwrites a good version</li><li>Duplicates caught by hash, near-duplicates flagged, never auto-deleted</li></ul></div>
+<div class="card"><span class="tag blue">Grounding, the big build</span><h3>Citations enforced, not hoped for</h3><ul><li>Agent tools return span IDs, not loose text</li><li>Every factual claim in an answer must resolve to a span, or the answer flags it missing</li><li>Open call for you: <b>pgvector</b> in our Postgres for the semantic half, my recommendation is yes, one store, one backup story</li></ul></div>
+</div></section>
+
+<section><h2>4 · Humans: review by risk, not by page count</h2>
+<p class="sub">Confidence-gated, sorted by downstream importance. Items feeding a computation get reviewed first. Bulk paper gets sampled, not read.</p>
+<div class="grid">
+<div class="card"><span class="tag warn">Always reviewed</span><h3>Computation inputs</h3><p>Discovery response matching, order deadlines, claim and element extraction, any span a fact assertion rests on, any page under the confidence threshold.</p></div>
+<div class="card"><span class="tag">Spot-checked</span><h3>Argument and narrative</h3><p>Motions, briefs, correspondence. Section roles and paragraph breaks verified on a sample, low-confidence pages pulled into the queue automatically.</p></div>
+<div class="card"><span class="tag blue">Sampled</span><h3>Bulk productions</h3><p>Exhibits and produced documents. Dedup and page surgery available, review only where confidence or a later citation demands it.</p></div>
+</div>
+<p class="sub" style="margin-top:14px">The review surface is the one you described: page thumbnails like Mac Preview for delete, drag, and dedup; side-by-side page image against extracted text; corrections in real time, stored as overlays on the OCR with an audit trail, so the original is always recoverable.</p>
+</section>
+
+<section><h2>First slice: discovery response intake</h2>
+<p class="sub">The one workflow where you are your own test case, on real documents. It proves the spine, the first overlay, the review queue, and scale behavior in a single build. Pass or fail, no partial credit:</p>
+<div class="grid">
+<div class="card"><h3>Pass means all of these</h3><ul>
+<li>Every response item extracted and numbered correctly, or explicitly flagged</li>
+<li>Every item matched to its request, or flagged unmatched with a reason</li>
+<li>Every match cites a span that resolves to the page image</li>
+<li>Image and non-text responses handled as first-class items, not dropped</li>
+<li>A deliberately bad page quarantines without blocking the set</li>
+<li>A human correction overlays the OCR and the original still shows</li>
+<li>Re-running intake on the same set changes nothing (idempotent)</li>
+</ul></div>
+<div class="card"><h3>What it needs from you</h3><ul>
+<li>Which real set to build against: <b>SnatchMasters or Capital One</b></li>
+<li>Approval of the four calls above, or your edits to them</li>
+<li>The pgvector call</li>
+</ul><p style="margin-top:10px">Sequencing note: this is Phase 5 territory, after S3 and the storage and queue work in S4. Approving the strategy now means S4 gets built to serve it, instead of S4 guessing.</p></div>
+</div></section>
+
+<div class="foot">Sources: your December 2, 2026 voice note and TASK-2026-12-02-02; Zuri's December 22 pass-down brief (vision-document-parsing-history-brief.md); your December 2 to 3 decisions recorded as RW-D03; November 13 to 14 Vision Law and GovServices Connect audits. Draft for your decision, not yet filed to the swarm or built. No em dashes were harmed.</div>
+</div></body></html>
