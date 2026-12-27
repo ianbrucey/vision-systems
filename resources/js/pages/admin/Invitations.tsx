@@ -32,7 +32,11 @@ export default function Invitations() {
     const { props } = usePage<Props>();
     const { data, setData, post, processing, errors, reset } = useForm({
         email: '',
-        role: props.roleOptions[0] ?? 'attorney',
+        // Never default to org_admin: an admin must choose that role
+        // deliberately, not inherit it from option ordering.
+        role: props.roleOptions.includes('attorney')
+            ? 'attorney'
+            : (props.roleOptions.find((role) => role !== 'org_admin') ?? 'attorney'),
     });
 
     function submit(event: FormEvent) {

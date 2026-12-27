@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en" data-theme="ocean">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>003 — Teams &amp; Audit — UI mockup</title>
+<style>
+  :root{ --radius:14px; --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  html[data-theme="ocean"]{ --bg:#0b1220; --bg-deep:#070d18; --glass:#111c30; --line:#22304d; --txt:#e8eef7; --mut:#93a4bd; --acc:#5b8def; --acc-soft:rgba(91,141,239,.14); --ok:#34c77b; --bad:#e5534b; --warn:#d9a441; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--bg); color:var(--txt); font-family:var(--font); }
+  header{ display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); background:var(--glass); padding:12px 24px; }
+  header .brand{ font-weight:600; font-size:14px; letter-spacing:.04em; }
+  header .who{ color:var(--mut); font-size:13px; }
+  nav{ display:flex; gap:4px; padding:10px 24px; border-bottom:1px solid var(--line); font-size:13px; }
+  nav a{ color:var(--mut); text-decoration:none; padding:6px 10px; border-radius:8px; }
+  nav a.on{ color:var(--txt); background:var(--acc-soft); }
+  main{ max-width:768px; margin:0 auto; padding:32px 16px 64px; }
+  section{ margin-bottom:56px; }
+  h1{ font-size:20px; margin:0 0 4px; }
+  h2{ font-size:16px; margin:28px 0 12px; }
+  p.sub{ color:var(--mut); font-size:14px; margin:0 0 20px; }
+  p.note{ color:var(--mut); font-size:13px; }
+  .card{ background:var(--glass); border:1px solid var(--line); border-radius:var(--radius); padding:20px; }
+  table{ width:100%; border-collapse:collapse; font-size:14px; }
+  th{ text-align:left; color:var(--mut); font-weight:500; font-size:12px; text-transform:uppercase; letter-spacing:.05em; padding:8px 10px; border-bottom:1px solid var(--line); }
+  td{ padding:10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  tr:last-child td{ border-bottom:none; }
+  .pill{ display:inline-block; font-size:12px; padding:2px 8px; border-radius:999px; background:var(--acc-soft); color:var(--acc); }
+  .pill.mut{ background:rgba(147,164,189,.14); color:var(--mut); }
+  .pill.ok{ background:rgba(52,199,123,.14); color:var(--ok); }
+  .pill.bad{ background:rgba(229,83,75,.14); color:var(--bad); }
+  label{ display:block; font-size:13px; color:var(--mut); margin:0 0 4px; }
+  input, select{ width:100%; background:var(--bg-deep); border:1px solid var(--line); color:var(--txt); border-radius:8px; padding:9px 12px; font-size:14px; font-family:inherit; }
+  input:focus, select:focus{ outline:2px solid var(--acc); outline-offset:0; border-color:var(--acc); }
+  .row{ display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap; }
+  .row > div{ flex:1; min-width:160px; }
+  .btn{ display:inline-block; border:1px solid var(--line); background:transparent; color:var(--txt); border-radius:8px; padding:8px 14px; font-size:14px; cursor:pointer; font-family:inherit; }
+  .btn.primary{ background:var(--acc); border-color:var(--acc); color:#fff; }
+  .btn.danger{ color:var(--bad); border-color:rgba(229,83,75,.5); }
+  .btn.sm{ padding:5px 10px; font-size:13px; }
+  .err{ color:var(--bad); font-size:13px; margin:6px 0 0; }
+  .flash{ background:rgba(52,199,123,.12); border:1px solid rgba(52,199,123,.4); color:var(--ok); border-radius:8px; padding:10px 14px; font-size:14px; margin-bottom:16px; }
+  .empty{ text-align:center; color:var(--mut); padding:32px 16px; font-size:14px; }
+  details{ font-size:13px; color:var(--mut); }
+  details summary{ cursor:pointer; color:var(--acc); }
+  pre{ background:var(--bg-deep); border:1px solid var(--line); border-radius:8px; padding:12px; overflow:auto; font-size:12px; color:var(--txt); }
+  .denied{ text-align:center; padding:64px 16px; }
+  .denied h1{ font-size:18px; }
+  .screen-label{ font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--mut); margin-bottom:8px; }
+  @media (max-width:480px){
+    main{ padding:24px 12px 48px; }
+    header, nav{ padding-left:12px; padding-right:12px; }
+    .row{ flex-direction:column; align-items:stretch; }
+    table, thead, tbody, th, td, tr{ display:block; }
+    thead{ display:none; }
+    tr{ border-bottom:1px solid var(--line); padding:8px 0; }
+    td{ border-bottom:none; padding:4px 10px; }
+    td::before{ content:attr(data-label); display:block; font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--mut); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <span class="brand">Vision Systems</span>
+  <span class="who">Ian Bruce · Justice Quest</span>
+</header>
+<nav>
+  <a href="#">Dashboard</a>
+  <a href="#">Invitations</a>
+  <a href="#" class="on">Teams</a>
+  <a href="#">Audit log</a>
+</nav>
+<main>
+
+  <!-- 1. Teams list -->
+  <section>
+    <p class="screen-label">Screen 1 · Admin · Teams</p>
+    <h1>Teams</h1>
+    <p class="sub">Justice Quest · 2 teams · Members come from your organization only.</p>
+    <div class="flash">Team created.</div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="row">
+        <div>
+          <label for="team-name">New team name</label>
+          <input id="team-name" type="text" value="Discovery" placeholder="e.g. Discovery">
+        </div>
+        <button class="btn primary" type="button">Create team</button>
+      </div>
+    </div>
+    <div class="card">
+      <table>
+        <thead><tr><th>Team</th><th>Members</th><th>Created</th><th></th></tr></thead>
+        <tbody>
+          <tr>
+            <td data-label="Team"><strong>Discovery</strong></td>
+            <td data-label="Members">3 members</td>
+            <td data-label="Created">Dec 7, 2026</td>
+            <td data-label=""><a href="#" style="color:var(--acc)">Manage</a></td>
+          </tr>
+          <tr>
+            <td data-label="Team"><strong>Trial prep</strong></td>
+            <td data-label="Members">1 member</td>
+            <td data-label="Created">Dec 7, 2026</td>
+            <td data-label=""><a href="#" style="color:var(--acc)">Manage</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <h2>Empty state</h2>
+    <div class="card"><p class="empty">No teams yet. Create the first team above.<br>Teams group people inside your organization. They carry no roles of their own.</p></div>
+    <h2>Validation error — duplicate name</h2>
+    <div class="card">
+      <div class="row">
+        <div>
+          <label for="team-name-err">New team name</label>
+          <input id="team-name-err" type="text" value="Discovery" aria-invalid="true">
+          <p class="err">A team with this name already exists in your organization.</p>
+        </div>
+        <button class="btn primary" type="button">Create team</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Team detail -->
+  <section>
+    <p class="screen-label">Screen 2 · Admin · Team detail</p>
+    <h1>Discovery</h1>
+    <p class="sub">Justice Quest · Created Dec 7, 2026</p>
+    <div class="card" style="margin-bottom:16px">
+      <h2 style="margin-top:0">Members · 3</h2>
+      <table>
+        <thead><tr><th>Name</th><th>Email</th><th>Role</th><th></th></tr></thead>
+        <tbody>
+          <tr>
+            <td data-label="Name">Ian Bruce</td>
+            <td data-label="Email">ian.b@justicequest.pro</td>
+            <td data-label="Role"><span class="pill">org_admin</span></td>
+            <td data-label=""></td>
+          </tr>
+          <tr>
+            <td data-label="Name">Ava Attorney</td>
+            <td data-label="Email">ava@example.com</td>
+            <td data-label="Role"><span class="pill mut">attorney</span></td>
+            <td data-label=""><button class="btn sm" type="button">Remove</button></td>
+          </tr>
+          <tr>
+            <td data-label="Name">Paul Paralegal</td>
+            <td data-label="Email">paul@example.com</td>
+            <td data-label="Role"><span class="pill mut">paralegal</span></td>
+            <td data-label=""><button class="btn sm" type="button">Remove</button></td>
+          </tr>
+        </tbody>
+      </table>
+      <h2>Add a member</h2>
+      <div class="row">
+        <div>
+          <label for="member">Person in Justice Quest</label>
+          <select id="member"><option>Priya Patel — priya@example.com — viewer</option><option>Sam Staff — sam@example.com — viewer</option></select>
+          <p class="note">Only people in your organization appear here.</p>
+        </div>
+        <button class="btn primary" type="button">Add member</button>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <h2 style="margin-top:0">Rename team</h2>
+      <div class="row">
+        <div>
+          <label for="rename">Team name</label>
+          <input id="rename" type="text" value="Discovery">
+        </div>
+        <button class="btn" type="button">Save name</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0">Delete team</h2>
+      <p class="note">Deleting removes the team and its memberships. It does not delete any person, matter, or document. This cannot be undone.</p>
+      <button class="btn danger" type="button">Delete team</button>
+      <p class="note" style="margin-top:12px">Confirmation (in the app): “Delete the Discovery team? Its 3 memberships will be removed.” — Delete / Cancel.</p>
+    </div>
+  </section>
+
+  <!-- 3. Audit log -->
+  <section>
+    <p class="screen-label">Screen 3 · Admin · Audit log</p>
+    <h1>Audit log</h1>
+    <p class="sub">Justice Quest · Newest first · Append-only: rows can never be changed or deleted.</p>
+    <div class="card" style="margin-bottom:16px">
+      <div class="row">
+        <div>
+          <label for="f-event">Event</label>
+          <select id="f-event"><option>All events</option><option>team.created</option><option>auth.login.failed</option><option>invitation.created</option></select>
+        </div>
+        <div>
+          <label for="f-actor">Actor</label>
+          <select id="f-actor"><option>Everyone</option><option>Ian Bruce</option><option>Ava Attorney</option></select>
+        </div>
+        <button class="btn" type="button">Filter</button>
+      </div>
+    </div>
+    <div class="card">
+      <table>
+        <thead><tr><th>When</th><th>Event</th><th>Actor</th><th>About</th></tr></thead>
+        <tbody>
+          <tr>
+            <td data-label="When">Dec 7, 2:41 p.m.</td>
+            <td data-label="Event"><span class="pill ok">team.created</span></td>
+            <td data-label="Actor">Ian Bruce</td>
+            <td data-label="About">Team · Discovery
+              <details><summary>Details</summary><pre>{
+  "team_id": "…",
+  "team_name": "Discovery"
+}</pre></details>
+            </td>
+          </tr>
+          <tr>
+            <td data-label="When">Dec 7, 2:38 p.m.</td>
+            <td data-label="Event"><span class="pill">auth.login</span></td>
+            <td data-label="Actor">Ian Bruce</td>
+            <td data-label="About">User · ian.b@justicequest.pro</td>
+          </tr>
+          <tr>
+            <td data-label="When">Dec 7, 2:31 p.m.</td>
+            <td data-label="Event"><span class="pill bad">auth.login.failed</span></td>
+            <td data-label="Actor">—</td>
+            <td data-label="About">Unknown email · not attributed to any org
+              <details><summary>Details</summary><pre>{
+  "email": "nobody@example.com"
+}</pre></details>
+            </td>
+          </tr>
+          <tr>
+            <td data-label="When">Dec 7, 1:12 p.m.</td>
+            <td data-label="Event"><span class="pill">team.membership.added</span></td>
+            <td data-label="Actor">Ian Bruce</td>
+            <td data-label="About">Team · Discovery · Ava Attorney</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <h2>Empty state</h2>
+    <div class="card"><p class="empty">No audit events match these filters.</p></div>
+  </section>
+
+  <!-- 4. Denied -->
+  <section>
+    <p class="screen-label">Screen 4 · Non-admin or other-org user</p>
+    <div class="card denied">
+      <h1>Page not found</h1>
+      <p class="sub">The page you asked for does not exist or you do not have access to it.</p>
+      <button class="btn" type="button">Back to dashboard</button>
+      <p class="note" style="margin-top:16px">Denials return the same 404 as a missing page, so the admin area's existence is never leaked. The denial itself is written to the audit log.</p>
+    </div>
+  </section>
+
+  <p class="note">Synthetic data only. Layouts shown at desktop width; at 390px the tables stack into labeled rows and the forms go full-width.</p>
+</main>
+</body>
+</html>

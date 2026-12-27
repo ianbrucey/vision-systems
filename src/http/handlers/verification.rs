@@ -2,9 +2,12 @@ use laravel::auth::{EmailVerification, InvalidVerificationLink, MustVerifyEmail}
 use laravel::inertia::{self, props};
 use laravel::prelude::*;
 use laravel::url::InvalidSignature;
+use serde_json::json;
 
+use crate::http::handlers::audit;
 use crate::http::handlers::dashboard;
 use crate::models::User;
+use crate::services::audit_logger::{AuditLogger, LogInput};
 
 #[laravel::auth::page(verification_notice)]
 pub async fn notice(user: Authenticated<User>) -> Response {
@@ -26,7 +29,11 @@ pub async fn resend(user: Authenticated<User>, verification: EmailVerification<U
 }
 
 #[laravel::auth::page(verify_email)]
-pub async fn verify(verification: EmailVerification<User>) -> laravel::Result<Redirect> {
+pub async fn verify(
+    user: Authenticated<User>,
+    verification: EmailVerification<User>,
+    request: Request,
+) -> laravel::Result<Redirect> {
     if let Err(error) = verification.verify().await {
         if error.is::<InvalidSignature>() || error.is::<InvalidVerificationLink>() {
             return Ok(redirect!(notice).with(
@@ -37,6 +44,15 @@ pub async fn verify(verification: EmailVerification<User>) -> laravel::Result<Re
 
         return Err(error);
     }
+
+    AuditLogger::log(
+        LogInput::new(
+            "auth.email.verified",
+            audit::with_request(&request, json!({"email": user.email})),
+        )
+        .actor(&user),
+    )
+    .await?;
 
     Ok(Redirect::intended(dashboard::show, ()).with("status", "Your email is verified."))
 }

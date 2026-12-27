@@ -1,9 +1,11 @@
 use laravel::auth::{Authenticatable, MustVerifyEmail, RememberToken};
 use laravel::hash::PasswordHash;
 use laravel::mail::Address;
-use laravel::model::{Faker, IntoCreate, create, factory, model};
+use laravel::model::{BelongsToMany, Faker, IntoCreate, create, factory, model};
 use laravel::str::Uuid;
 use laravel::time::Timestamp;
+
+use crate::models::Team;
 
 #[model]
 #[derive(Authenticatable, MustVerifyEmail)]
@@ -24,6 +26,9 @@ pub struct User {
     pub role: Option<String>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
+
+    #[belongs_to_many]
+    pub teams: BelongsToMany<Team>,
 }
 
 impl User {
