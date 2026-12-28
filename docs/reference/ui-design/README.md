@@ -43,8 +43,12 @@ authority governs until Ian deliberately changes it.
 - Use a calm, panel-based workspace in the shape of a code editor, with
   resizable panels and Ross in the agent panel. The agent and the record
   coexist; chat is not a detached modal with separate context.
-- Keep all 25 themes. **Ocean Deep is the default.** A theme changes token
-  values, never the meaning of the signal colors.
+- Keep all 25 themes and let the user choose. **Ocean Deep is the default.**
+  The light themes ship in the switcher too. A theme changes token values,
+  never the meaning of the signal colors.
+- Do not force one layout preset. Standard, Review, and Focus remain user
+  choices.
+- Americana and Earth ship as the named **Heritage** family.
 - The approved component set is tokens, buttons, pills, state chips, bands,
   stage rail, protocol box, checkpoint card, composer, evidence rows, and
   count tiles.
@@ -62,17 +66,29 @@ authority governs until Ian deliberately changes it.
 Do not resolve these by implementation choice. Their stop conditions are in
 [`docs/decisions.md`](../../decisions.md) and `spec-013/decisions.md`:
 
-- `013-O01`: which layout preset is standard: Standard, Review, or Focus.
-- `013-O02`: whether the five light themes ship in the production switcher.
-  Until Ian decides, define and test their tokens but exclude them from the
-  production switcher.
 - `013-O03`: whether the Calm Series is the house direction for new surfaces.
-- `013-O04`: whether Americana and Earth ship as a named Heritage family.
 - `013-O05`: the generic landing page's public home or domain.
 - `013-O06`: whether theme choice persists server-side. Until Ian decides, it
   stays client-side and no schema or settings write is added for it.
 - `RW-O07`: the exact React component directory, naming, and mapping from the
   old component families, to be decided when the first component batch lands.
+
+Three older Spec 013 items were resolved after that package was written and
+must not be treated as open, even though `spec-013/decisions.md` and the
+carried-forward list in `docs/decisions.md` still show their old stop
+conditions:
+
+- `013-O01` was resolved November 15, 2026: no single forced layout preset.
+- `013-O02` was resolved by the same direction: all 25 themes ship as user
+  choices, including the light themes.
+- `013-O04` was resolved November 15, 2026: Americana and Earth are the named
+  Heritage family. Ian delegated that naming call, and the recorded decision
+  was yes.
+
+Reconciling `docs/decisions.md` and the related light-theme note in
+`docs/style-guide.md` with those November 15 decisions is separate cleanup.
+Until that lands, this note is the warning not to implement the stale stop
+conditions for `013-O01`, `013-O02`, or `013-O04`.
 
 ## How to use the historical material
 
