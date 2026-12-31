@@ -26,9 +26,9 @@ export default function Show() {
         <Guest>
             <h1 className="text-xl font-semibold">You are invited</h1>
 
-            <div className="mt-4 rounded-lg border border-[#22304d] bg-[#0f1930] p-3 text-sm">
+            <div className="mt-4 rounded-lg border border-line-strong bg-bg-deep p-3 text-sm">
                 <p className="font-medium">{invitation.organizationName}</p>
-                <p className="text-[#93a4bd]">
+                <p className="text-mut">
                     Invited as {invitation.role} · Expires{' '}
                     {new Date(invitation.expiresAt).toLocaleDateString(undefined, {
                         month: 'long',
@@ -36,14 +36,14 @@ export default function Show() {
                         year: 'numeric',
                     })}
                 </p>
-                <p className="mt-1 text-[#93a4bd]">{invitation.email}</p>
+                <p className="mt-1 text-mut">{invitation.email}</p>
             </div>
 
             {props.isSignedInAsInvitee ? (
                 <div className="mt-6">
-                    <p className="text-sm text-[#93a4bd]">
-                        You are signed in as {invitation.email}. Accepting joins{' '}
-                        {invitation.organizationName} as {invitation.role}.
+                    <p className="text-sm text-mut">
+                        You are signed in as {invitation.email}. Accepting joins {invitation.organizationName} as{' '}
+                        {invitation.role}.
                     </p>
                     <button
                         type="button"
@@ -65,19 +65,13 @@ export default function Show() {
             ) : (
                 <div className="mt-6">
                     <Notice>
-                        To join {invitation.organizationName}, create your account with the
-                        invited email address, or sign in if you already have an account.
+                        To join {invitation.organizationName}, create your account with the invited email address, or
+                        sign in if you already have an account.
                     </Notice>
-                    <Link
-                        href={`/register?token=${props.token}`}
-                        className={`${primaryButtonClass} block text-center`}
-                    >
+                    <Link href={`/register?token=${props.token}`} className={`${primaryButtonClass} block text-center`}>
                         Create your account
                     </Link>
-                    <Link
-                        href="/login"
-                        className={`${secondaryButtonClass} mt-3 block text-center`}
-                    >
+                    <Link href="/login" className={`${secondaryButtonClass} mt-3 block text-center`}>
                         Sign in
                     </Link>
                 </div>

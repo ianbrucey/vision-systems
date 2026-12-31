@@ -68,6 +68,15 @@ that the new repo builds against.
 | 2026-11-22 | RW-B02 | **Brief, then mockup, then Ian's approval, then code.** Mockups render at 390px as well as desktop before Ian sees them. | [D] |
 | 2026-11-22 | RW-B03 | Build on `feat/<slug>` branches; builder never approves its own merge; no merge to main without Ian's go-ahead. | [D] |
 
+### Workspace design (Ian, Dec 27, 2026)
+
+| Date | ID | Decision | Status |
+|---|---|---|---|
+| 2026-12-27 | RW-U01 | **The app is an agent-first workspace, mobile-first.** A chat with Ross navigates everywhere; matters and documents are also browsable. VS Code-like on desktop: activity rail, sidebar, panes side by side. On a phone, one pane at a time. Matters and documents support the Brain and Battle-Sim; they are not the center. Supersedes the single-column, no-sidebar layout rule in `ui-standards.md`. The specific design (`specs/005-agent-workspace`) awaits approval. | [D] |
+| 2026-12-28 | RW-U02 | **The product intention governs the direction.** Ian confirmed `docs/product-intention.md` as the direction ("this is the direction we are going"): sections 1-9 become decided; each position in section 10 is still ruled on one at a time, and section 11 stays open until Ian decides. Work that does not move toward the end-state test (a draft Ian can sign, no wrong facts, no wrong case law) is support, not the product. | [D] |
+| 2026-12-28 | RW-U03 | **Spec 005 revision 2 is the approved workspace mockup.** Ian approved `specs/005-agent-workspace/05-ui-mockup.html` revision 2 as the vibe: agent-first panes, Ross's activity visible, document original beside extracted text, amber decision cards, phone as one pane with the composer always reachable. The signed-in shell is built to this contract; layout changes need a revised mockup and renewed approval. | [D] |
+
+
 ---
 
 ## Superseded (kept so the rewrite does not silently drop a decision)

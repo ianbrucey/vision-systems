@@ -163,11 +163,14 @@ These are the only legal ways to build UI. Everything else is a smell:
 
 ## Layout
 
-Single column, `max-width: 1120px`, generous top offset under a fixed top bar.
-Page = page header (with optional crumbs + sub-nav) → content blocks →
-(optional) footer link row. Two-column grids only for true side-by-side
-comparisons (e.g. version compare) and card pairs ≥ 820px viewport. No
-sidebars in v1.
+**Signed-in app (RW-U01, 2026-12-27):** an agent-first workspace. At 821px and
+wider: activity rail, sidebar, and resizable panes. At 820px and narrower: one
+pane at a time, a drawer for the sidebar, bottom tabs, and the chat input always
+reachable. Component details are set when `specs/005-agent-workspace` is
+approved.
+
+**Public and sign-in pages:** single column, `max-width: 1120px`, generous top
+offset under a fixed top bar.
 
 ## Mobile is required
 

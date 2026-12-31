@@ -3,5 +3,7 @@ pub mod admin;
 pub mod audit;
 pub mod auth;
 pub mod dashboard;
+pub mod documents;
 pub mod invitations;
+pub mod matters;
 pub mod verification;

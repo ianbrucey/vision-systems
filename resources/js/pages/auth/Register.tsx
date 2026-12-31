@@ -40,9 +40,8 @@ export default function Register() {
                 <h1 className="text-xl font-semibold">Registration is by invitation only</h1>
                 <div className="mt-6">
                     <Notice>
-                        Vision Systems accounts are created by invitation. If you were invited,
-                        open the link in your invitation email. If you expected an invitation,
-                        ask your organization admin.
+                        Vision Systems accounts are created by invitation. If you were invited, open the link in your
+                        invitation email. If you expected an invitation, ask your organization admin.
                     </Notice>
                 </div>
                 <Link href="/login" className={`${secondaryButtonClass} block text-center`}>
@@ -56,9 +55,9 @@ export default function Register() {
         <Guest>
             <h1 className="text-xl font-semibold">Create your account</h1>
 
-            <div className="mt-4 rounded-lg border border-[#22304d] bg-[#0f1930] p-3 text-sm">
+            <div className="mt-4 rounded-lg border border-line-strong bg-bg-deep p-3 text-sm">
                 <p className="font-medium">{invitation.organizationName}</p>
-                <p className="text-[#93a4bd]">
+                <p className="text-mut">
                     Invited as {invitation.role} · Expires{' '}
                     {new Date(invitation.expiresAt).toLocaleDateString(undefined, {
                         month: 'long',
@@ -103,11 +102,7 @@ export default function Register() {
                     />
                 </Field>
 
-                <Field
-                    label="Confirm password"
-                    htmlFor="password_confirmation"
-                    error={errors.password_confirmation}
-                >
+                <Field label="Confirm password" htmlFor="password_confirmation" error={errors.password_confirmation}>
                     <input
                         id="password_confirmation"
                         type="password"
@@ -119,18 +114,15 @@ export default function Register() {
                     />
                 </Field>
 
-                {errors.invitation_token && (
-                    <p className="mt-4 text-sm text-[#e06565]">{errors.invitation_token}</p>
-                )}
+                {errors.invitation_token && <p className="mt-4 text-sm text-bad">{errors.invitation_token}</p>}
 
                 <button type="submit" disabled={processing} className={`${primaryButtonClass} mt-6`}>
                     Create account
                 </button>
             </form>
 
-            <p className="mt-4 text-sm text-[#93a4bd]">
-                After creating your account, check your inbox to verify your email before signing
-                in.
+            <p className="mt-4 text-sm text-mut">
+                After creating your account, check your inbox to verify your email before signing in.
             </p>
         </Guest>
     );
