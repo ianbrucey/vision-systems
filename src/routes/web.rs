@@ -3,7 +3,7 @@ use laravel::http::middleware::{PreventRequestForgery, Throttle};
 use laravel::prelude::*;
 
 use crate::http::handlers::access;
-use crate::http::handlers::{admin, auth, dashboard, invitations, verification};
+use crate::http::handlers::{admin, auth, dashboard, documents, invitations, matters, verification};
 
 pub fn routes(route: &mut Router) {
     route.inertia("/", "Landing");
@@ -34,6 +34,36 @@ pub fn routes(route: &mut Router) {
 
         route.middleware(RequireVerifiedEmail).group(|route| {
             route.get("/dashboard", dashboard::show);
+
+            route.get("/matters", matters::index);
+            route.post("/matters", matters::store);
+            route.get("/matters/{matter}", matters::show);
+            route.get("/matters/{matter}/progress", matters::progress);
+            route.post("/matters/{matter}/people", matters::store_grant);
+            route.delete("/matters/{matter}/people/{matter_grant}", matters::destroy_grant);
+            route.get("/matters/{matter}/search", documents::search);
+            route
+                .post("/matters/{matter}/documents", documents::store)
+                .middleware(laravel::http::middleware::LimitUploads::megabytes(100));
+            route.get("/matters/{matter}/documents/{document}", documents::show);
+            route.get("/matters/{matter}/documents/{document}/progress", documents::progress);
+            route.post("/matters/{matter}/documents/{document}/archive", documents::archive);
+            route.get(
+                "/matters/{matter}/documents/{document}/pages/{document_page}/file",
+                documents::page_file,
+            );
+            route.get(
+                "/matters/{matter}/documents/{document}/pages/{document_page}/thumb",
+                documents::page_thumb,
+            );
+            route.post(
+                "/matters/{matter}/documents/{document}/pages/{document_page}/retry",
+                documents::retry_page,
+            );
+            route.post(
+                "/matters/{matter}/documents/{document}/units/{text_unit}/correction",
+                documents::correct_unit,
+            );
         });
 
         route

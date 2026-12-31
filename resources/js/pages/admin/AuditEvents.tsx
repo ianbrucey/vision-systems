@@ -45,17 +45,16 @@ export default function AuditEvents() {
     return (
         <Authenticated>
             <h1 className="text-xl font-semibold">Audit log</h1>
-            <p className="mt-1 text-sm text-[#93a4bd]">
+            <p className="mt-1 text-sm text-mut">
                 {props.orgName ?? 'Your organization'} · {props.pagination.total}{' '}
-                {props.pagination.total === 1 ? 'event' : 'events'} · Append-only: rows are
-                never edited or deleted.
+                {props.pagination.total === 1 ? 'event' : 'events'} · Append-only: rows are never edited or deleted.
             </p>
 
             <div className="mt-6">
                 <StatusBanner status={props.status} />
             </div>
 
-            <section className="rounded-xl border border-[#22304d] bg-[#111c30] p-5">
+            <section className="rounded-xl border border-line-strong bg-glass-2 p-5">
                 <form onSubmit={applyFilters} noValidate>
                     <div className="grid gap-4 sm:grid-cols-2">
                         <Field label="Event" htmlFor="event">
@@ -84,7 +83,7 @@ export default function AuditEvents() {
                             Apply filters
                         </button>
                         {(props.filters.event !== '' || props.filters.actor !== '') && (
-                            <Link href="/admin/audit-events" className="text-sm text-[#5b8def] hover:underline">
+                            <Link href="/admin/audit-events" className="text-sm text-acc hover:underline">
                                 Clear filters
                             </Link>
                         )}
@@ -92,10 +91,10 @@ export default function AuditEvents() {
                 </form>
             </section>
 
-            <section className="mt-6 overflow-x-auto rounded-xl border border-[#22304d] bg-[#111c30]">
+            <section className="mt-6 overflow-x-auto rounded-xl border border-line-strong bg-glass-2">
                 <table className="w-full text-left text-sm">
                     <thead>
-                        <tr className="border-b border-[#22304d] text-xs uppercase tracking-wide text-[#93a4bd]">
+                        <tr className="border-b border-line-strong text-xs uppercase tracking-wide text-mut">
                             <th className="px-4 py-3 font-medium">When</th>
                             <th className="px-4 py-3 font-medium">Event</th>
                             <th className="px-4 py-3 font-medium">Actor</th>
@@ -106,14 +105,14 @@ export default function AuditEvents() {
                     <tbody>
                         {props.events.length === 0 && (
                             <tr>
-                                <td colSpan={5} className="px-4 py-6 text-center text-[#93a4bd]">
+                                <td colSpan={5} className="px-4 py-6 text-center text-mut">
                                     No events match these filters.
                                 </td>
                             </tr>
                         )}
                         {props.events.map((event) => (
-                            <tr key={event.id} className="border-b border-[#22304d] last:border-0">
-                                <td className="whitespace-nowrap px-4 py-3 text-[#93a4bd]">
+                            <tr key={event.id} className="border-b border-line-strong last:border-0">
+                                <td className="whitespace-nowrap px-4 py-3 text-mut">
                                     {new Date(event.created_at).toLocaleString(undefined, {
                                         month: 'short',
                                         day: 'numeric',
@@ -124,21 +123,17 @@ export default function AuditEvents() {
                                 <td className="px-4 py-3 font-mono text-xs">{event.event}</td>
                                 <td className="px-4 py-3">
                                     {event.actor_email ?? 'System'}
-                                    {event.ip && (
-                                        <span className="block text-xs text-[#93a4bd]">{event.ip}</span>
-                                    )}
+                                    {event.ip && <span className="block text-xs text-mut">{event.ip}</span>}
                                 </td>
-                                <td className="px-4 py-3 text-[#93a4bd]">
+                                <td className="px-4 py-3 text-mut">
                                     {event.auditable_type
                                         ? `${event.auditable_type} · ${event.auditable_id?.slice(0, 8)}`
                                         : '—'}
                                 </td>
                                 <td className="px-4 py-3">
                                     <details>
-                                        <summary className="cursor-pointer text-[#5b8def] hover:underline">
-                                            Payload
-                                        </summary>
-                                        <pre className="mt-2 max-w-xs overflow-x-auto rounded bg-[#0b1220] p-2 font-mono text-xs text-[#93a4bd]">
+                                        <summary className="cursor-pointer text-acc hover:underline">Payload</summary>
+                                        <pre className="mt-2 max-w-xs overflow-x-auto rounded bg-bg-deep p-2 font-mono text-xs text-mut">
                                             {JSON.stringify(event.payload, null, 2)}
                                         </pre>
                                     </details>
@@ -151,29 +146,23 @@ export default function AuditEvents() {
 
             {props.pagination.last_page > 1 && (
                 <div className="mt-4 flex items-center justify-between text-sm">
-                    <span className="text-[#93a4bd]">
+                    <span className="text-mut">
                         Page {props.pagination.current_page} of {props.pagination.last_page}
                     </span>
                     <div className="flex gap-3">
                         {props.pagination.prev_page_url ? (
-                            <Link
-                                href={props.pagination.prev_page_url}
-                                className="text-[#5b8def] hover:underline"
-                            >
+                            <Link href={props.pagination.prev_page_url} className="text-acc hover:underline">
                                 Previous
                             </Link>
                         ) : (
-                            <span className="text-[#5a6b84]">Previous</span>
+                            <span className="text-mut-2">Previous</span>
                         )}
                         {props.pagination.next_page_url ? (
-                            <Link
-                                href={props.pagination.next_page_url}
-                                className="text-[#5b8def] hover:underline"
-                            >
+                            <Link href={props.pagination.next_page_url} className="text-acc hover:underline">
                                 Next
                             </Link>
                         ) : (
-                            <span className="text-[#5a6b84]">Next</span>
+                            <span className="text-mut-2">Next</span>
                         )}
                     </div>
                 </div>

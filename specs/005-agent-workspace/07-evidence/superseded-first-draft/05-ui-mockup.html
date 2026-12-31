@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vision Law workspace (DRAFT mockup)</title>
+<style>
+:root{--bg:#04141c;--deep:#02090e;--wash:#0a2e44;--glass:rgba(210,240,255,.045);--glass2:rgba(210,240,255,.08);--line:rgba(180,225,245,.11);--line2:rgba(180,225,245,.2);--txt:#e6f2f7;--mut:#8fb0bf;--acc:#2ec4d6;--accs:rgba(46,196,214,.13);--accl:rgba(46,196,214,.45);--warn:#e8a13a;--warns:rgba(232,161,58,.1);--ok:#2ed184;--bad:#fb7185;--onacc:#032630;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--deep);color:var(--txt)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+#app{display:grid;grid-template:"rail side main" minmax(0,1fr) "status status status" 28px/56px 250px minmax(0,1fr);height:100vh;height:100dvh}
+#app.noside{grid-template-columns:56px 0 minmax(0,1fr)}
+#rail{grid-area:rail;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0;border-right:1px solid var(--line)}
+#rail button{width:44px;height:44px;border-radius:12px;font-size:19px;position:relative;color:var(--mut)}
+#rail button.on{background:var(--accs);color:var(--acc)}
+.badge{position:absolute;top:2px;right:2px;background:var(--warn);color:#221500;font-size:10px;font-weight:800;border-radius:9px;padding:0 5px;line-height:15px}
+#side{grid-area:side;overflow:auto;background:var(--bg);border-right:1px solid var(--line);padding:10px}
+.label{font-size:10.5px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:var(--mut);margin:14px 6px 4px}
+.item{display:flex;gap:8px;align-items:center;width:100%;text-align:left;min-height:36px;padding:4px 8px;border-radius:8px}
+.item:hover,.item.on{background:var(--glass2)}.item .r{margin-left:auto;font-size:11px;color:var(--mut)}.item.sub{padding-left:26px}
+select{width:100%;min-height:40px;background:var(--glass);border:1px solid var(--line2);border-radius:10px;padding:0 8px}
+#main{grid-area:main;display:flex;flex-direction:column;min-width:0;min-height:0;background:radial-gradient(700px 420px at 75% -10%,var(--wash),transparent 70%),var(--bg)}
+#panes{flex:1;display:flex;min-height:0;padding:8px;gap:0}
+.pane{display:flex;flex-direction:column;min-width:0;min-height:0;flex:1 1 0;border:1px solid var(--line);border-radius:14px;background:var(--glass);overflow:hidden}
+.split{width:8px;flex:none;cursor:col-resize;touch-action:none}.split:hover{background:var(--accl);border-radius:4px}
+.ph{display:flex;align-items:center;gap:6px;padding:2px 4px 2px 12px;border-bottom:1px solid var(--line);min-height:42px}
+.ph b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ph .sp{margin-left:auto}
+.ph button{min-width:36px;height:36px;border-radius:8px;color:var(--mut)}.ph button:hover{background:var(--glass2);color:var(--txt)}
+.ph select{width:auto;max-width:170px;min-height:30px;font-size:12px}
+.pb{flex:1;overflow:auto;padding:14px;min-height:0}
+#ask{padding:8px 10px 10px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line2);border-radius:999px;padding:5px 12px;font-size:12.5px;color:var(--mut);min-height:32px}
+.chip:hover{border-color:var(--accl);color:var(--txt)}
+.composer{display:flex;gap:6px;align-items:center;border:1px solid var(--accl);background:var(--deep);border-radius:16px;padding:4px}
+.composer input{flex:1;min-width:0;background:none;border:0;outline:none;font-size:16px;padding:0 6px}
+.composer button{width:40px;height:40px;border-radius:12px;flex:none}.composer .send{background:var(--acc);color:var(--onacc);font-weight:800}
+.msg{margin-bottom:14px;max-width:640px}.msg.me{margin-left:auto;background:var(--accs);border:1px solid var(--accl);border-radius:16px 16px 4px 16px;padding:8px 13px;width:fit-content}
+.who{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);margin-bottom:2px}
+.cite{display:inline-block;font-size:11.5px;border:1px solid var(--accl);color:var(--acc);border-radius:6px;padding:1px 7px;margin:2px 2px 0 0}
+.card{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--glass)}
+.agent{border:1px dashed var(--accl);background:var(--accs)}.gate{border:1.5px solid var(--warn);background:var(--warns)}
+.pill{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;border-radius:999px;padding:2px 9px;border:1px solid var(--line2);color:var(--mut);white-space:nowrap}
+.pill.ok{color:var(--ok);border-color:var(--ok)}.pill.warn{color:var(--warn);border-color:var(--warn)}.pill.bad{color:var(--bad);border-color:var(--bad)}.pill.acc{color:var(--acc);border-color:var(--accl)}
+.btn{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line2);font-weight:600}.btn.primary{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;width:100%;text-align:left;padding:11px 2px;border-bottom:1px solid var(--line);min-height:52px}
+.mut{color:var(--mut)}.small{font-size:12px}.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.paper{background:#f4f1e8;color:#222;border-radius:8px;padding:24px 20px;font:14px/1.6 Georgia,serif}.paper p{padding:3px 6px;border:2px solid transparent;border-radius:4px}
+.paper p.hl{border-color:#138a9a;background:#cdeff3}
+#status{grid-area:status;display:flex;gap:16px;align-items:center;padding:0 12px;background:var(--acc);color:var(--onacc);font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden}
+#tabs,#top,#peek,#scrim{display:none}
+@media(max-width:820px){
+#app{grid-template:"top" 52px "main" minmax(0,1fr) "tabs" auto/minmax(0,1fr)!important}
+#rail,#status,.split,.ph .wide{display:none}
+#top{grid-area:top;display:flex;align-items:center;gap:6px;padding:0 8px;border-bottom:1px solid var(--line);background:var(--bg)}
+#top button{width:44px;height:44px;font-size:20px}#top div{min-width:0;flex:1;line-height:1.25}#top b,#top span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#side{position:fixed;inset:0 auto 0 0;width:min(84vw,320px);z-index:20;transform:translateX(-105%);transition:transform .32s cubic-bezier(.32,.72,0,1)}
+#app.drawer #side{transform:none}#app.drawer #scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10}
+.item{min-height:44px}
+#panes{padding:0}.pane{display:none;border:0;border-radius:0;flex:1 1 100%!important}.pane.active{display:flex}
+#peek{display:block;margin:0 10px;text-align:left;width:calc(100% - 20px);padding:8px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--accl)}#peek:empty{display:none}
+#tabs{grid-area:tabs;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:var(--deep);padding-bottom:env(safe-area-inset-bottom)}
+#tabs button{min-height:56px;font-size:11px;color:var(--mut);position:relative}#tabs button span{display:block;font-size:19px}#tabs button.on{color:var(--acc)}#tabs .badge{right:18%}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div id="app">
+<header id="top"></header><nav id="rail" aria-label="Views"></nav><aside id="side"></aside><div id="scrim"></div>
+<main id="main"><div id="panes"></div><button id="peek"></button>
+<div id="dock"><div id="ask"><div class="chips" id="chips"></div>
+<form class="composer" id="form"><button type="button" aria-label="Attach a document" title="Attach a document">＋</button><input id="q" aria-label="Ask Ross" placeholder="Ask or go anywhere" autocomplete="off"><button type="button" aria-label="Speak" title="Speak">🎙</button><button class="send" aria-label="Send">↑</button></form></div></div></main>
+<nav id="tabs" aria-label="Views"></nav><footer id="status"></footer>
+</div>
+<script>
+const $=s=>document.querySelector(s), phone=()=>matchMedia('(max-width:820px)').matches;
+const matters={harbor:['Harbor Lane v. Meridian Lending','Defense · Intake done · 2 decisions waiting'],ortiz:['Ortiz wage claim','Offense · Research']};
+const S={matter:'harbor',open:['chat','doc'],active:'chat',max:null,hl:1,thread:'main',posture:false,grow:{chat:1,doc:1.1},log:{main:[]}};
+const views={chat:['💬','Chat'],docs:['📁','Files'],case:['⚔️','Case'],needs:['✋','Needs you'],matters:['🗂','Matters']};
+const titles={chat:'Ross',docs:'Documents',doc:'Demand letter.pdf · p.1',case:'Battle-Sim: where we stand',needs:'Needs you',matters:'Matters',draft:'Draft response'};
+const pill=(t,c='')=>`<span class="pill ${c}">${t}</span>`;
+const cite=(t,i)=>`<button class="cite" data-cite="${i}">${t}</button>`;
+const go=(t,p,c='')=>`<button class="btn ${c}" data-open="${p}">${t}</button>`;
+const needCount=()=>S.posture?1:2;
+const paras=['NOTICE OF DEFAULT AND DEMAND FOR PAYMENT','Our records show a past due balance of $2,318.40 on account ending 4471 as of October 2, 2026.','Payment must be received within ten (10) days of the date of this letter, or the collateral may be recovered without further notice.','If you dispute any part of this balance, write to us and state the amount you dispute.'];
+const posture=()=>S.posture?`<div class="card">${pill('Confirmed by you','ok')}<div>Defense. Keep the car and cut the balance to what is proven.</div></div>`:
+`<div class="card gate">${pill('Your decision','warn')}<p><b>Confirm the posture.</b> Defense: keep the car and cut the balance to what is proven. No law is gathered until you confirm.</p><div class="acts"><button class="btn primary" data-confirm>Confirm</button><button class="btn" data-say="Change the posture">Change it</button></div></div>`;
+const seen=()=>`<div class="card"><div class="who">Seen in the documents, not yet assessed</div>${['The two balances do not match','No proof found yet that the account was assigned to them','No notice of sale found so far'].map(o=>`<button class="row" data-say="Explain: ${o}">${o}</button>`).join('')}<p class="small mut">6 pages not yet read. Nothing is weighed until you confirm the posture and the law is retrieved.</p></div>`;
+const board=()=>`<p class="small mut">Sample of a later stage, after claims are confirmed and law is retrieved.</p><div class="card">${pill('Their claim: balance owed','acc')} ${pill('Gray zone','warn')}<p class="small mut">As strong as its weakest element. 6 pages not yet read.</p>
+${[['A loan agreement exists','Supported','ok'],['The amount claimed is correct','Contested','warn'],['They hold the right to collect','Missing','bad'],['Required notice was sent','Missing','bad']].map(e=>`<button class="row" data-say="Explain: ${e[0]}"><span>${e[0]}</span>${pill(e[1],e[2])}</button>`).join('')}</div>
+<div class="card agent"><div class="who">What would change it most</div>Whether they can show the account was assigned to them.<div class="acts"><button class="btn" data-say="Draft a discovery request for the assignment">Draft the request</button></div></div><p class="small mut">Not a prediction of a court.</p>`;
+const body={
+chat:()=>{const log=S.log[S.thread]||[];return `<div class="msg"><div class="who">Ross</div>${S.thread==='main'?'Good morning. I read the 3 new pages from Meridian. <b>One balance does not match the ledger</b>, and two things need your decision.':'This side chat is only about the response to their demand letter.'}<div>${cite('Demand letter · p.1 ¶2',1)}</div><div class="acts">${go('See what needs me','needs')}${go('Show where we stand','case')}</div></div>`+log.map(m=>m.me?`<div class="msg me">${m.t}</div>`:`<div class="msg"><div class="who">Ross</div>${m.t}</div>`).join('')},
+matters:()=>Object.entries(matters).map(([k,m])=>`<button class="row" data-matter="${k}"><div><b>${m[0]}</b><div class="mut small">${m[1]}</div></div>${k===S.matter?pill('Open','acc'):''}</button>`).join(''),
+docs:()=>[['Demand letter.pdf','Theirs · 3 pages',pill('Ready','ok'),1],['Account statements.pdf','Theirs · 20 pages · page 7 unreadable',pill('Check','bad')],['Loan agreement.pdf','Ours · reading page 9 of 14',pill('Reading','acc')],['Your account of events','Narrative · in your words',pill('Saved')]].map(d=>`<button class="row" ${d[3]?'data-cite="1"':'data-say="Open '+d[0]+'"'}><div><b>${d[0]}</b><div class="mut small">${d[1]}</div></div>${d[2]}</button>`).join('')+'<div class="acts"><button class="btn" data-say="Add a document">Add a document</button></div>',
+doc:()=>`<div class="paper">${paras.map((p,i)=>`<p class="${i===S.hl?'hl':''}" data-cite="${i}">${i?p:'<b>'+p+'</b>'}</p>`).join('')}</div><div class="acts"><button class="btn" data-say="What does this paragraph affect?">Ask about this paragraph</button></div>`,
+case:()=>S.matter!=='harbor'?'<p class="mut">Nothing has been computed for this matter yet.</p>':posture()+(S.posture?board():seen()),
+needs:()=>posture()+`<div class="card gate">${pill('Your decision','warn')}<p><b>Which balance is right?</b> The letter says $2,318.40. The ledger ends at $4,183.40 after a later charge.</p><div class="acts">${go('Open the letter','doc')}<button class="btn" data-say="Treat the balance as disputed">Mark disputed</button></div></div>`,
+draft:()=>`<div class="card agent">${pill('Draft, not for filing','warn')}<p>Drafting comes after the case is mapped and attacked. Ross will not write ahead of it.</p><div class="small mut">✓ Documents read (partly)<br>${S.posture?'✓':'○'} Posture confirmed<br>○ Claims confirmed<br>○ Law retrieved<br>○ Simulation reviewed<br>○ Outline approved</div></div>`};
+function open(p){S.open.includes(p)||S.open.push(p);const max=innerWidth>1250?3:2;
+ while(S.open.length>max){const i=S.open.findIndex(x=>x!=='chat'&&x!==p);S.open.splice(i,1)}
+ S.active=p;S.max=null;$('#app').classList.remove('drawer');render()}
+function side(){return `<select id="matter" aria-label="Matter">${Object.entries(matters).map(([k,m])=>`<option value="${k}" ${k===S.matter?'selected':''}>${m[0]}</option>`).join('')}</select>
+<div class="label">Chats</div>${[['main','Main'],['response','Response to demand']].map(t=>`<button class="item ${S.thread===t[0]?'on':''}" data-thread="${t[0]}">💬 ${t[1]}</button>`).join('')}
+<div class="label">Case</div><button class="item" data-open="case">⚔️ Where we stand</button><button class="item" data-open="needs">✋ Needs you<span class="r">${needCount()}</span></button><button class="item" data-open="draft">📝 Drafts</button>
+<div class="label">Documents</div><button class="item" data-open="docs">📁 All documents<span class="r">4</span></button><button class="item sub" data-cite="1">Demand letter.pdf</button><button class="item sub" data-say="Open Account statements.pdf">Account statements.pdf<span class="r">!</span></button>
+<div class="label">Workspace</div><button class="item" data-open="matters">🗂 All matters</button>`}
+function render(){
+ const list=phone()?[S.active]:S.max?[S.max]:S.open, host=$('#panes'), ask=$('#ask');
+ $('#dock').appendChild(ask);
+ host.innerHTML=list.map((p,i)=>`${i?'<div class="split" role="separator" aria-label="Resize panes"></div>':''}<section class="pane ${p===S.active?'active':''}" data-p="${p}" style="flex-grow:${S.grow[p]||1}"><div class="ph"><b>${titles[p]}</b>${p==='chat'?`<select class="thread" aria-label="Chat"><option value="main">Main chat</option><option value="response" ${S.thread==='response'?'selected':''}>Response to demand</option></select>`:''}<span class="sp"></span><button class="wide" data-max="${p}" aria-label="${S.max?'Restore':'Maximize'} pane">${S.max?'❐':'⛶'}</button><button class="wide" data-close="${p}" aria-label="Close pane">✕</button></div><div class="pb">${body[p]()}</div></section>`).join('')||'<div class="pb mut">Nothing open. Ask Ross, or pick a view on the left.</div>';
+ const chatPane=host.querySelector('[data-p="chat"]'); if(chatPane&&!phone()){chatPane.appendChild(ask);const b=chatPane.querySelector('.pb');b.scrollTop=S.log[S.thread]?.length?b.scrollHeight:0}
+ if(phone()&&S.active==='chat'&&S.log[S.thread]?.length){const b=host.querySelector('.pb');b.scrollTop=b.scrollHeight}
+ $('#chips').innerHTML=['What are our defenses?','Open the demand letter','What needs me?','Draft a response'].map(c=>`<button class="chip" data-say="${c}">${c}</button>`).join('');
+ $('#side').innerHTML=side();
+ const badge=k=>k==='needs'?`<i class="badge">${needCount()}</i>`:'';
+ $('#rail').innerHTML='<button data-side aria-label="Toggle sidebar">☰</button>'+Object.entries(views).map(([k,v])=>`<button class="${S.open.includes(k)?'on':''}" data-open="${k}" title="${v[1]}" aria-label="${v[1]}">${v[0]}${badge(k)}</button>`).join('');
+ $('#tabs').innerHTML=Object.entries(views).map(([k,v])=>`<button class="${S.active===k||(k==='docs'&&S.active==='doc')?'on':''}" data-open="${k}"><span>${v[0]}</span>${v[1]}${badge(k)}</button>`).join('');
+ $('#top').innerHTML=`<button data-side aria-label="Menu">☰</button><div><b>${matters[S.matter][0]}</b><span class="mut small">${titles[S.active]}</span></div><button data-open="draft" aria-label="Drafts">📝</button>`;
+ $('#status').innerHTML=S.matter==='harbor'?`<span>Stage ${S.posture?'4 · Claims and defenses':'3 · Intention'}</span><span>Next: ${S.posture?'confirm claims':'confirm posture'}</span><span>4 open gaps</span><span>Ross is reading Loan agreement, page 9 of 14</span>`:'<span>Stage 7 · Research</span>';
+}
+function say(t){const q=t.toLowerCase(),log=S.log[S.thread]||(S.log[S.thread]=[]);let r,p;
+ if(/defen|issue|stand/.test(q)){p='case';r=`Three things to press: <b>the amount</b>, <b>their right to collect</b>, and <b>notice</b>. These are candidates to confirm. The law behind them is not retrieved yet. ${cite('Demand letter · p.1 ¶2',1)}`}
+ else if(/demand|letter|paragraph|balance(?!.*disputed)/.test(q)){p='doc';S.hl=/ten|days|paragraph/.test(q)?2:1;r=`Opened page 1. ${cite('Demand letter · p.1 ¶'+(S.hl+1),S.hl)}`}
+ else if(/need|decision/.test(q)){p='needs';r=`${needCount()} item(s) are waiting on you.`}
+ else if(/draft|respon|request/.test(q)){p='draft';r='Not yet. Here is what has to happen before I draft.'}
+ else if(/matter/.test(q)){p='matters';r='Here are your matters.'}
+ else if(/document|file|statement|agreement|narrative/.test(q)){p='docs';r='Here are the documents on this matter.'}
+ else r='I cannot find that in this matter yet, so I will not guess.';
+ log.push({me:1,t:t.replace(/</g,'&lt;')},{t:r});
+ const stay=phone()&&S.active!=='chat'; if(p&&!phone())open(p); else if(p&&stay)open(p); else render();
+ $('#peek').innerHTML=phone()&&S.active!=='chat'?'<b class="small">Ross</b> <span class="small">'+r.replace(/<[^>]+>/g,'').slice(0,90)+'… · view chat</span>':'';
+ if(phone()&&p&&!stay)$('#peek').innerHTML='';
+ if(phone()&&p&&S.active==='chat'){const last=log[log.length-1];last.t+=`<div class="acts">${go('Open '+titles[p],p,'primary')}</div>`;render()}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-open],[data-say],[data-cite],[data-close],[data-max],[data-side],[data-matter],[data-thread],[data-confirm],#scrim,#peek');if(!b)return;const d=b.dataset;
+ if(b.id==='peek'){b.innerHTML='';return open('chat')}
+ if(b.id==='scrim'){$('#app').classList.remove('drawer');return}
+ if('side'in d){$('#app').classList.toggle(phone()?'drawer':'noside');return}
+ if(d.open){$('#peek').innerHTML='';return open(d.open)}
+ if(d.say)return say(d.say);
+ if(d.cite!==undefined){S.hl=+d.cite;return open('doc')}
+ if(d.close){S.open=S.open.filter(x=>x!==d.close);S.max=null;S.active=S.open[0]||'chat'}
+ if(d.max)S.max=S.max?null:d.max;
+ if(d.matter){S.matter=d.matter;return open('chat')}
+ if(d.thread){S.thread=d.thread;return open('chat')}
+ if('confirm'in d)S.posture=true;
+ render()});
+document.addEventListener('change',e=>{if(e.target.id==='matter'){S.matter=e.target.value;render()}if(e.target.classList.contains('thread')){S.thread=e.target.value;render()}});
+$('#form').addEventListener('submit',e=>{e.preventDefault();const v=$('#q').value.trim();if(v){$('#q').value='';say(v)}});
+document.addEventListener('pointerdown',e=>{const s=e.target.closest('.split');if(!s)return;const a=s.previousElementSibling,b=s.nextElementSibling,x=e.clientX,wa=a.offsetWidth,wb=b.offsetWidth,g=+a.style.flexGrow+ +b.style.flexGrow;
+ const move=m=>{const n=Math.min(wa+wb-260,Math.max(260,wa+m.clientX-x));S.grow[a.dataset.p]=a.style.flexGrow=g*n/(wa+wb);S.grow[b.dataset.p]=b.style.flexGrow=g-g*n/(wa+wb)};
+ const up=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up)};addEventListener('pointermove',move);addEventListener('pointerup',up)});
+let was=phone();addEventListener('resize',()=>{if(was!==phone()){was=phone();$('#app').classList.remove('drawer','noside');render()}});
+render();
+</script></body></html>

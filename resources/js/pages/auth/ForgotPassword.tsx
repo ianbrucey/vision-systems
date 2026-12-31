@@ -17,9 +17,7 @@ export default function ForgotPassword() {
     return (
         <Guest>
             <h1 className="text-xl font-semibold">Reset your password</h1>
-            <p className="mt-1 text-sm text-[#93a4bd]">
-                Enter the email you sign in with and we will send you a reset link.
-            </p>
+            <p className="mt-1 text-sm text-mut">Enter the email you sign in with and we will send you a reset link.</p>
 
             <div className="mt-6">
                 <StatusBanner status={props.status} />
@@ -42,8 +40,8 @@ export default function ForgotPassword() {
                 </button>
             </form>
 
-            <p className="mt-6 text-center text-sm text-[#93a4bd]">
-                <Link href="/login" className="text-[#5b8def] hover:underline">
+            <p className="mt-6 text-center text-sm text-mut">
+                <Link href="/login" className="text-acc hover:underline">
                     Back to sign in
                 </Link>
             </p>

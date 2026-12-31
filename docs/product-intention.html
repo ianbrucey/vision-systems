@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vision Systems: Product Intention</title>
+<style>
+/* Ocean Deep tokens, from design/tokens.md */
+:root{--bg:#04141c;--bg-deep:#02090e;--wash:#0a2e44;--glass:rgba(210,240,255,.045);--glass-2:rgba(210,240,255,.075);--line:rgba(180,225,245,.11);--line-strong:rgba(180,225,245,.18);--txt:#e6f2f7;--mut:#8fb0bf;--mut-2:#6a8a99;--acc:#2ec4d6;--acc-2:#2a7fff;--acc-soft:rgba(46,196,214,.13);--acc-line:rgba(46,196,214,.45);--warn:#e8a13a;--warn-soft:rgba(232,161,58,.10);--warn-line:rgba(232,161,58,.55);--ok:#2ed184;--ok-soft:rgba(46,209,132,.12);--bad:#fb7185;--bad-soft:rgba(251,113,133,.12);--radius:14px;--radius-sm:8px;--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--font);font-size:16px;line-height:1.6;color:var(--txt);background:radial-gradient(900px 520px at 85% -10%,var(--wash) 0,transparent 62%) no-repeat,var(--bg)}
+.wrap{max-width:1080px;margin:0 auto;padding:36px 20px 80px}
+.eyebrow{letter-spacing:.16em;text-transform:uppercase;font-size:12px;font-weight:700;color:var(--acc)}
+h1{font-size:clamp(32px,6vw,52px);line-height:1.06;letter-spacing:-.02em;margin:12px 0 16px}
+.lede{font-size:clamp(17px,2.2vw,20px);max-width:780px;margin:0}
+.status{margin-top:16px;font-size:14px;color:var(--mut);max-width:780px}
+.test{margin:26px 0 0;padding:20px 22px;border:1px solid var(--acc-line);background:var(--acc-soft);border-radius:var(--radius)}
+.test .k{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.test p{margin:8px 0 0;font-size:clamp(16px,2vw,19px)}
+.test q{font-style:italic}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+nav.toc a{font-size:13px;color:var(--mut);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+nav.toc a:hover{color:var(--txt);border-color:var(--acc-line)}
+section{margin-top:60px;scroll-margin-top:16px}
+h2{font-size:clamp(22px,3.4vw,30px);line-height:1.2;margin:0 0 8px}
+h2 .n{color:var(--acc);margin-right:10px;font-variant-numeric:tabular-nums}
+h3{margin:0 0 6px;font-size:17px;line-height:1.3}
+.sub{color:var(--mut);max-width:800px;margin:0 0 20px}
+.sub b,.card b{color:var(--txt)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.card p{margin:0;color:var(--mut);font-size:15px}
+.card.hi{border-color:var(--acc-line);background:var(--acc-soft)}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid var(--acc-line);color:var(--acc);background:var(--acc-soft)}
+.tag.warn{border-color:var(--warn-line);color:var(--warn);background:var(--warn-soft)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+td:first-child{font-weight:600;white-space:nowrap}
+/* timeline */
+.timeline{list-style:none;margin:0;padding:0 0 0 22px;border-left:2px solid var(--line-strong)}
+.timeline li{position:relative;padding:0 0 18px 18px}
+.timeline li::before{content:"";position:absolute;left:-29px;top:7px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--acc)}
+.timeline li:last-child{padding-bottom:0}
+.timeline li:last-child::before{background:var(--acc)}
+.timeline .when{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.timeline p{margin:2px 0 0;color:var(--mut)}
+/* is / is not */
+.isnot{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
+.isnot .is{display:flex;flex-direction:column;justify-content:center}
+.isnot .is .big{font-size:clamp(24px,3.6vw,34px);line-height:1.15;font-weight:700;margin:8px 0 10px}
+.nots{list-style:none;margin:0;padding:0}
+.nots li{display:grid;grid-template-columns:22px 1fr;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.nots li:last-child{border-bottom:0}
+.nots .x{color:var(--bad);font-weight:700}
+.nots span{color:var(--mut);font-size:15px}
+/* stack */
+.layer{border:1px solid var(--line-strong);border-radius:var(--radius);padding:16px;background:var(--glass)}
+.layer .layer{margin-top:14px}
+.layer .name{font-weight:700;font-size:17px}
+.layer .what{color:var(--mut);font-size:15px}
+.pair{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:14px}
+.pair .layer{margin-top:0}
+.layer.core{border-color:var(--acc-line);background:var(--acc-soft)}
+/* battlefield */
+.block{margin-top:30px}
+.block>h3{font-size:19px;margin-bottom:10px}
+.two{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:stretch}
+.two .arrow{display:flex;align-items:center;justify-content:center;color:var(--acc);font-size:26px}
+.refuse{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+.refuse li{border:1px solid var(--line-strong);border-radius:999px;padding:6px 14px;font-size:14px;color:var(--mut)}
+/* process */
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:14px;color:var(--mut);margin:0 0 16px}
+.phase{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.phase .pname{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);padding-top:6px}
+.stages{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.stage{background:var(--glass);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+.stage .top{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.stage .num{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:var(--glass-2);border:1px solid var(--line-strong)}
+.stage h3{margin:0;font-size:16px}
+.stage p{margin:0;color:var(--mut);font-size:14px}
+.stage.cp{border-color:var(--warn-line);background:var(--warn-soft)}
+.stage.cp .num{border-color:var(--warn-line);color:var(--warn)}
+.stage .you{margin-top:10px;font-size:13px;font-weight:600;color:var(--warn)}
+.track{margin-top:14px;border:1px dashed var(--acc-line);border-radius:var(--radius);padding:16px;background:var(--acc-soft)}
+.track .stage{background:transparent;border:0;padding:0}
+/* rules */
+.rules{list-style:none;margin:0;padding:0;counter-reset:r;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.rules li{counter-increment:r;position:relative;background:var(--glass);border:1px solid var(--line);border-radius:var(--radius);padding:16px 16px 16px 64px;color:var(--mut);font-size:15px}
+.rules li::before{content:counter(r);position:absolute;left:16px;top:16px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:var(--acc);border:1px solid var(--acc-line);background:var(--acc-soft)}
+.rules b{display:block;color:var(--txt);margin-bottom:2px}
+/* positions */
+.pos{background:var(--glass);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-top:14px;scroll-margin-top:16px}
+.pos .head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}
+.pos .id{font-weight:700;color:var(--acc)}
+.pos h3{margin:0;font-size:18px;flex:1 1 220px}
+.pos dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px 16px;margin:0}
+.pos dt{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut-2);padding-top:3px}
+.pos dd{margin:0;color:var(--mut);font-size:15px}
+.pos dd.call{color:var(--txt);border-left:3px solid var(--acc);padding-left:12px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em;background:var(--glass-2);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.fix{margin:0;padding-left:20px;color:var(--mut)}
+.fix li{margin-bottom:8px}
+footer{margin-top:60px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--mut-2)}
+@media (max-width:720px){
+.isnot{grid-template-columns:1fr}
+td:first-child{white-space:normal}
+.two{grid-template-columns:1fr}
+.two .arrow{transform:rotate(90deg)}
+.phase{grid-template-columns:1fr;gap:8px}
+.pos dl{grid-template-columns:1fr;gap:2px 0}
+.pos dd{margin-bottom:10px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+<div class="eyebrow">Vision Systems · Product intention · December 27, 2026</div>
+<h1>Legal warfare technology, built on a disciplined record.</h1>
+<p class="lede">Turn a pile of case documents into a disciplined, traceable record that shows where a legal fight stands and what would change it, then produce a draft the lawyer can sign without worry.</p>
+<p class="status"><span class="tag warn">[P] Proposed</span> Awaiting Ian's approval. Not implementation authority until approved. On approval, sections 1 to 9 become decided, each position in section 10 is ruled on one at a time, and section 11 stays open until Ian decides. Text version: <code>docs/product-intention.md</code>.</p>
+<nav class="toc" aria-label="Sections">
+<a href="#intention">1 Intention</a><a href="#origin">2 Origin</a><a href="#isnot">3 Is / is not</a><a href="#stack">4 Stack</a><a href="#problems">5 Three problems</a><a href="#battlefield">6 Battlefield</a><a href="#process">7 Process</a><a href="#rules">8 Ten rules</a><a href="#order">9 Order</a><a href="#positions">10 Positions</a><a href="#open">11 Left open</a><a href="#corrections">12 Corrections</a>
+</nav>
+</header>
+
+<section id="intention">
+<h2><span class="n">1</span>The intention</h2>
+<div class="test">
+<div class="k">The end-state test (Ian)</div>
+<p>Opposing counsel writes. Ian says: <q>We need to respond, what are the issues, what are our defenses.</q> The system returns a draft he can trust, with <b>no wrong facts</b> and <b>no wrong case law</b>, ready for his review and signature.</p>
+</div>
+<p class="sub" style="margin-top:16px">Work that does not move toward passing that test is support, not the product.</p>
+</section>
+
+<section id="origin">
+<h2><span class="n">2</span>Where it came from</h2>
+<ol class="timeline">
+<li><div class="when">Two years ago</div><p>One question: can a legal draft be built automatically, starting from intake?</p></li>
+<li><div class="when">First version</div><p>It worked on small cases, up to a few hundred pages: intake, OCR, the user's narrative to establish intent, strategy protocols, claims broken into their smallest parts, then reassembled into a draft or a response to a motion.</p></li>
+<li><div class="when">What held it back</div><p>Hallucinations, inaccuracies, inefficiency.</p></li>
+<li><div class="when">Document handling matured</div><p>Raw text files on the machine, then a database: Datalab OCR, documents stored in sections and chunks, semantic search. Somewhat helpful.</p></li>
+<li><div class="when">This repository</div><p>The final version, built from scratch. A few thousand pages per case, answers that are accurate, and the disposition of a claim computed.</p></li>
+</ol>
+</section>
+
+<section id="isnot">
+<h2><span class="n">3</span>What it is, and what it is not</h2>
+<div class="isnot">
+<div class="card hi is">
+<span class="tag" style="align-self:flex-start">It is</span>
+<div class="big">Legal warfare technology.</div>
+<p>A legal fight is a battle fought with words: definitions, semantics, loopholes. Vision Law breaks the evidence, the statutes, and the definitions into their smallest parts and treats them almost like math, so issues can be fought and answered faster and with more force.</p>
+</div>
+<div class="card">
+<ul class="nots">
+<li><div class="x">×</div><div><b>An administrative legal app.</b> <span>Matters, calendars, sharing, and storage support the fight. They are not the point.</span></div></li>
+<li><div class="x">×</div><div><b>A judge predictor.</b> <span>It computes where a claim stands on the current record. Judge discretion is branched, never scored.</span></div></li>
+<li><div class="x">×</div><div><b>An autonomous lawyer.</b> <span>The agent proposes, Ian decides. Nothing is filed, sent, or signed by the system.</span></div></li>
+<li><div class="x">×</div><div><b>Chat with your documents.</b> <span>Document processing is the supply chain. It feeds computation and drafting.</span></div></li>
+<li><div class="x">×</div><div><b>A drafting shortcut.</b> <span>Drafting is stage 14 because everything before it is what makes the draft trustworthy.</span></div></li>
+</ul>
+</div>
+</div>
+</section>
+
+<section id="stack">
+<h2><span class="n">4</span>The stack</h2>
+<p class="sub">Each layer sits inside the one above it. Battle-Sim is the center of Vision Law, not the whole of it.</p>
+<div class="layer">
+<div class="name">Vision Systems</div>
+<div class="what">The generic, white-labelable document platform. Supplies the spine: ingestion, OCR, page-anchored storage, retrieval with enforced citations, human review, audit.</div>
+<div class="layer">
+<div class="name">Vision Law</div>
+<div class="what">The first vertical pack.</div>
+<div class="layer">
+<div class="name">The Brain</div>
+<div class="what">The agent layer inside Vision Law.</div>
+<div class="pair">
+<div class="layer"><div class="name">Ross</div><div class="what">The orchestrator.</div></div>
+<div class="layer core"><div class="name">Battle-Sim</div><div class="what">Disposition computation, on the battlefield model.</div></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="problems">
+<h2><span class="n">5</span>The three problems it solves</h2>
+<div class="grid">
+<div class="card"><h3>Case memory</h3><p>An event log, a position record, and disciplined structured state the agent must maintain. Any agent can pick up any case cold and know exactly where it stands.</p></div>
+<div class="card"><h3>Evidence handling</h3><p>Every document classified, tagged, registered, and retrievable, alongside a verbatim narrative with its own provenance tier.</p></div>
+<div class="card"><h3>The battlefield model</h3><p>Claims, defenses, elements, facts, gates, burdens, fetched law, and judge discretion branched, feeding simulation before drafting.</p></div>
+</div>
+</section>
+
+<section id="battlefield">
+<h2><span class="n">6</span>The battlefield model in brief</h2>
+<p class="sub">A case as a computable structure. Mathematics wherever the law honestly permits it, labeled as judgment exactly where it does not.</p>
+<div class="grid">
+<div class="card"><h3>Fact atom</h3><p>One atomic assertion with a truth state (<b>established, asserted, disputed, unknown, refuted</b>), a credence, and its provenance. A fact never silently graduates.</p></div>
+<div class="card"><h3>Element</h3><p>A predicate that must be true for its claim to live. Pinned to fetched authority, with a burden holder and a standard of proof.</p></div>
+<div class="card hi"><h3>The burden rule</h3><p>At decision time, an element still unknown resolves against whoever bears its burden. Ignorance becomes an outcome, and before decision time each unknown can be priced.</p></div>
+<div class="card"><h3>Claim</h3><p>The AND of its elements, with OR-groups where the law gives alternative paths, plus a remedy model that computes value.</p></div>
+<div class="card"><h3>Gates</h3><p>Limitations, standing, exhaustion, pre-suit demands. Evaluated before the merits. A failed gate ends the computation.</p></div>
+<div class="card"><h3>Defenses</h3><p>An element attack, an affirmative defense (their elements, their burden), or a gate. The opponent runs in the same machine.</p></div>
+<div class="card"><h3>Judge layer</h3><p>Discretion points are branches with stated bases. Outcomes are reported across branches.</p></div>
+</div>
+
+<div class="block">
+<h3>Two layers</h3>
+<div class="two">
+<div class="card"><span class="tag warn">Layer 1 · Judgment</span><h3 style="margin-top:10px">Agents and Ian answer the questions</h3><p>Every semantic question is answered and recorded with its reasoning, credence, evidence, and authorities. An adversary argues the other side.</p></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="card"><span class="tag">Layer 2 · Computation</span><h3 style="margin-top:10px">Code combines the answers</h3><p>Gates, the AND of elements, the burden rule, remedy arithmetic. Only recorded judgments go in. Same inputs, same output, every time.</p></div>
+</div>
+<p class="sub" style="margin:14px 0 0">The legal analogy is the special verdict form. Agents answer the interrogatories. Code applies the form.</p>
+</div>
+
+<div class="block">
+<h3>Posture changes the rules</h3>
+<div class="scroll"><table>
+<tr><th>Posture</th><th>How facts are treated</th><th>What kills a claim</th></tr>
+<tr><td>Pleading</td><td>Our alleged facts are taken as true</td><td>An element missing as pleaded, or a gate</td></tr>
+<tr><td>Summary judgment</td><td>Facts must be backed by evidence; genuine disputes survive</td><td>An element with no admissible evidence, or undisputed facts against us</td></tr>
+<tr><td>Trial</td><td>Credence against the standard of proof; burden rule live</td><td>Any element below its threshold at decision</td></tr>
+</table></div>
+<p class="sub" style="margin:14px 0 0">A claim can be alive at pleading and dead at summary judgment. The gap between the two is the discovery plan.</p>
+</div>
+
+<div class="block">
+<h3>Simulation</h3>
+<div class="grid">
+<div class="card"><h3>Attack run</h3><p>Finds each claim's center of gravity (the element whose flip kills it) and the cheapest attack on it. Runs in mirror against their claims.</p></div>
+<div class="card"><h3>Sensitivity</h3><p>Flips every unknown or disputed fact both ways and ranks them by how far the outcome moves: a discovery list with prices.</p></div>
+<div class="card"><h3>Argument order</h3><p>The result sets the order of argument before a word is drafted.</p></div>
+</div>
+</div>
+
+<div class="block">
+<h3>What the model refuses to compute</h3>
+<ul class="refuse"><li>A witness's live credibility</li><li>A judge's temperament</li><li>Settlement value as a single number</li><li>Anything from law it has not fetched</li></ul>
+</div>
+</section>
+
+<section id="process">
+<h2><span class="n">7</span>The process, stages 0 to 15</h2>
+<p class="sub">The record is atomized, the law is fetched, the claims are decomposed, judgment is recorded, mechanics are computed, the position is attacked, and only then is anything drafted.</p>
+<div class="legend"><span><span class="tag warn">Ian decides</span> a human checkpoint: the system presents and waits</span></div>
+
+<div class="phase"><div class="pname">Arena and record</div><div class="stages">
+<div class="stage"><div class="top"><div class="num">0</div><h3>Case opening</h3></div><p>The arena is created: the case position and the event log start.</p></div>
+<div class="stage"><div class="top"><div class="num">1</div><h3>Intake</h3></div><p>Documents stored, OCR'd, classified, tagged, registered as evidence. Narrative captured verbatim. Failures and conflicts flagged by name.</p></div>
+<div class="stage"><div class="top"><div class="num">2</div><h3>Case summary</h3></div><p>The case as the system will reason about it. Every section sourced. Holes written as holes. Ian may correct it.</p></div>
+</div></div>
+
+<div class="phase"><div class="pname">Intention</div><div class="stages">
+<div class="stage cp"><div class="top"><div class="num">3</div><h3>Intention and strategy</h3></div><p>Posture, objectives, constraints, first theory of the case.</p><div class="you">Ian confirms posture and objectives</div></div>
+<div class="stage cp"><div class="top"><div class="num">4</div><h3>Claims and defenses</h3></div><p>Ours, and the ones expected from the other side, with remedies and prerequisites.</p><div class="you">Ian confirms, holds, or rejects each</div></div>
+</div></div>
+
+<div class="phase"><div class="pname">Law</div><div class="stages">
+<div class="stage"><div class="top"><div class="num">5</div><h3>Controlling law</h3></div><p>Fetched from sources with a byte-identical quotation. "No authority found" is a stored result.</p></div>
+<div class="stage"><div class="top"><div class="num">6</div><h3>Elements, burdens, gates</h3></div><p>Each claim decomposed into elements tied to stored authority. Gates and the remedy formula defined.</p></div>
+<div class="stage"><div class="top"><div class="num">7</div><h3>Research</h3></div><p>Case law per element: favorable, adverse, and near-fact. Dead ends recorded.</p></div>
+</div></div>
+
+<div class="phase"><div class="pname">Facts</div><div class="stages">
+<div class="stage"><div class="top"><div class="num">8</div><h3>Fact cartography</h3></div><p>Atomic facts extracted with location and provenance tier. States assigned conservatively.</p></div>
+<div class="stage"><div class="top"><div class="num">9</div><h3>Fact to element mapping</h3></div><p>Facts lined up for and against each element. Every missing piece opened as a gap.</p></div>
+</div></div>
+
+<div class="phase"><div class="pname">Judgment and computation</div><div class="stages">
+<div class="stage cp"><div class="top"><div class="num">10</div><h3>Layer 1 assessment</h3></div><p>Agents answer the semantic questions with reasoning, credence, and sources. An adversary argues the other side.</p><div class="you">Ian answers gray-zone and split calls</div></div>
+<div class="stage cp"><div class="top"><div class="num">11</div><h3>Layer 2 computation</h3></div><p>Code combines the recorded judgments: gates, elements, burden rule, remedy. Stored as reproducible snapshots.</p><div class="you">Ian reviews gray-zone results</div></div>
+</div></div>
+
+<div class="phase"><div class="pname">The fight</div><div class="stages">
+<div class="stage cp"><div class="top"><div class="num">12</div><h3>Simulation and strategy</h3></div><p>Attack runs, sensitivity, discretion branches. The theory of the case is revised.</p><div class="you">Ian confirms or revises strategy</div></div>
+</div></div>
+
+<div class="phase"><div class="pname">The writing</div><div class="stages">
+<div class="stage cp"><div class="top"><div class="num">13</div><h3>Outline</h3></div><p>Argument order taken from the simulation. Every node traces to elements, facts, and authorities.</p><div class="you">Ian approves the structure</div></div>
+<div class="stage cp"><div class="top"><div class="num">14</div><h3>Draft</h3></div><p>Written section by section from the outline, then four gates: citation, fact, adversarial, prose.</p><div class="you">Ian waives a finding on the record, or does not</div></div>
+</div></div>
+
+<div class="track">
+<div class="stage"><div class="top"><div class="num">15</div><h3>The opponent moves: a standing parallel track</h3></div><p>Can start at any time, including on day one. Their document goes through the same machine: their authorities re-fetched and verified, their facts mapped against ours, their gaps listed. Court rulings are applied, not argued with. This is the path the end-state test runs on.</p></div>
+</div>
+<p class="sub" style="margin:16px 0 0"><b>Going backward is normal.</b> Assessment sends work back to law. Simulation sends work back to strategy and to evidence. An opponent's document reopens assessment and computation. A correction anywhere marks everything built on it as stale.</p>
+</section>
+
+<section id="rules">
+<h2><span class="n">8</span>The ten rules</h2>
+<ol class="rules">
+<li><b>Intention and strategy before claims.</b> Claims serve an intention, and no law is gathered on an unconfirmed posture.</li>
+<li><b>Controlling law is retrieved, never recalled.</b> Missing facts are notated, never papered over. Every element carries a status.</li>
+<li><b>Adverse authority is hunted.</b> With the same energy as favorable authority.</li>
+<li><b>Judgment in Layer 1, computation in Layer 2.</b> Deterministic code combines only recorded judgments. Never present an AI case score as computation.</li>
+<li><b>Burdens are the engine.</b> An element still unknown at decision time resolves against its burden holder, and unknowns are priced by outcome leverage to drive discovery.</li>
+<li><b>The opponent is modeled in the same machine.</b> Their documents are dissected by the same process. Court rulings are applied to the position, not argued with.</li>
+<li><b>Drafting comes late.</b> Outline order comes from the simulation, every assertion traces to facts and authorities, and citation, fact, adversarial, and prose gates run before Ian sees a draft.</li>
+<li><b>Human checkpoints are constitutional.</b> The agent proposes, Ian decides. Nothing is filed, sent, or signed by the system.</li>
+<li><b>Supersede, never rewrite.</b> The case history, including what we used to think, is part of the record.</li>
+<li><b>Document processing is the supply chain.</b> It exists to feed computation and trustworthy drafting, not as the product by itself.</li>
+</ol>
+</section>
+
+<section id="order">
+<h2><span class="n">9</span>The order the intention implies</h2>
+<p class="sub">Organize the information before the agent touches it. Nothing computes on slop. Which piece gets built first is not decided in this document.</p>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+<div class="card hi"><span class="tag">First</span><h3 style="margin-top:10px">Supply chain</h3><p>Documents in, processed, stored with provenance.</p></div>
+<div class="card"><span class="tag">Then</span><h3 style="margin-top:10px">Evidence and case memory</h3><p>Registered evidence, the narrative, the event log, the position.</p></div>
+<div class="card"><span class="tag">Then</span><h3 style="margin-top:10px">Battlefield</h3><p>Claims, fetched law, elements, facts mapped.</p></div>
+<div class="card"><span class="tag">Then</span><h3 style="margin-top:10px">Judgment, computation, simulation</h3><p>Recorded assessments, combined by code, then attacked.</p></div>
+<div class="card"><span class="tag">Last</span><h3 style="margin-top:10px">Outline and draft</h3><p>Behind the four verification gates.</p></div>
+</div>
+</section>
+
+<section id="positions">
+<h2><span class="n">10</span>Where the documents disagree: positions</h2>
+<p class="sub">Each position is a recommendation. Ian rules on each one. None is implementation authority until he does.</p>
+
+<div class="pos" id="p1"><div class="head"><span class="id">P-1</span><h3>What the product is</h3><span class="tag warn">[P] Proposed</span></div><dl>
+<dt>Disagreement</dt><dd>The blueprint describes a document platform whose proving slice is matter → document → deadline → share (D-10) and says "AI is a differentiator, never a dependency." The Battle-Sim rationale says Battle-Sim is the product. Ian (Dec 27) says Vision Law is legal warfare technology with Battle-Sim at its center, not as the whole.</dd>
+<dt>Position</dt><dd class="call">Ian's Dec 27 framing governs. Amend the blueprint: for Vision Law the Brain is the product, not an add-on. Replace D-10 with a proving slice that runs along the supply chain toward the battlefield. Deadlines, sharing, and retention stay real requirements, sequenced as support. Keep the blueprint's rule that AI never substitutes for deterministic logic; that rule is Layer 2.</dd>
+<dt>Why</dt><dd>The end-state test cannot be passed by an app that works fully without the Brain. A slice that proves deadlines and sharing proves the wrong product.</dd>
+</dl></div>
+
+<div class="pos" id="p2"><div class="head"><span class="id">P-2</span><h3>Legal content and the generic engine</h3><span class="tag warn">[P] Proposed</span></div><dl>
+<dt>Disagreement</dt><dd><code>AGENTS.md</code> says nothing legal-specific lives in the engine, and also names the matter as the central object every document attaches to.</dd>
+<dt>Position</dt><dd class="call">The engine owns one generic container that everything attaches to and that is the authorization boundary. Vision Law calls it a matter. Claims, defenses, elements, burdens, gates, authorities, assessments, and simulations belong to the Vision Law pack only.</dd>
+<dt>Why</dt><dd>White-labeling is a stated intention. The test is whether a non-legal pack could use the engine without ever touching a battlefield table.</dd>
+</dl></div>
+
+<div class="pos" id="p3"><div class="head"><span class="id">P-3</span><h3>Agent runtime</h3><span class="tag warn">[P] Proposed</span></div><dl>
+<dt>Disagreement</dt><dd>The rationale file, through the Nov 14 addendum, keeps the Claude Agent SDK runner as baseline and fallback. <code>docs/decisions.md</code> 015-D01 (Nov 21) says no Claude in any runner, baseline, or fallback.</dd>
+<dt>Position</dt><dd class="call">015-D01 governs. ADK behind the AgentRunner seam, GLM-4.7 Flash live, Gemini 3.5 Flash as fallback. Correct the rationale file.</dd>
+<dt>Why</dt><dd>It is the later decision, and it costs the intention nothing. Trust comes from enforcement in the tool layer and from the verification gates, not from any one model. That is why the seam exists.</dd>
+</dl></div>
+
+<div class="pos" id="p4"><div class="head"><span class="id">P-4</span><h3>Where the rules are enforced (O-12-3)</h3><span class="tag warn">[P] Proposed</span></div><dl>
+<dt>Disagreement</dt><dd>The Spec 012 brief leaves open whether the constitution is enforced by stage gates in code, by review agents, or both. The process document already says the tool layer refuses.</dd>
+<dt>Position</dt><dd class="call">Both, with code as the floor. The service and tool layer refuses: no legal proposition without a source, no advance without stored outputs, no draft assertion without a trace. Review agents add judgment on top.</dd>
+<dt>Why</dt><dd>The first version failed on hallucination. A rule that lives only in a prompt is a request. The process document's words: enforcement, not etiquette.</dd>
+</dl></div>
+
+<div class="pos" id="p5"><div class="head"><span class="id">P-5</span><h3>Human checkpoints (O-12-4)</h3><span class="tag warn">[P] Proposed</span></div><dl>
+<dt>Disagreement</dt><dd>The rationale file lists "which transitions require approval" as open. The process document names six and calls them load-bearing.</dd>
+<dt>Position</dt><dd class="call">The six are the constitutional minimum: posture (3), claim enrollment (4), gray-zone and split assessments (10 and 11), strategy (12), outline (13), finding waivers (14). The only open part is whether to add more.</dd>
+<dt>Why</dt><dd>Rule 8. Waiting is a valid state. Improvising past a checkpoint is a defect.</dd>
+</dl></div>
+
+<div class="pos" id="p6"><div class="head"><span class="id">P-6</span><h3>Claim strength: score and band</h3><span class="tag warn">[P] Proposed</span></div><dl>
+<dt>Disagreement</dt><dd>The process stores a per-claim score and band. The battlefield model defines only states (dead, established, open). The reference engine defines the score as the value of the weakest element group and sets the band by rule. Rule 4 forbids presenting an AI case score as computation.</dd>
+<dt>Position</dt><dd class="call">Keep the engine's shape. A claim is as strong as its weakest link, and the band comes from how each element ended up: failed on judgment, failed only by the burden rule, open, or satisfied by default. Never blend or multiply credences into one figure. Ian sees the band, the center of gravity, and the recorded judgments it rests on, never a bare number.</dd>
+<dt>Why</dt><dd>Weakest-link is how a conjunction behaves in law, and it names the element to fight over. A blended number would be an AI opinion dressed as math.</dd>
+<dt>Still Ian's</dt><dd>The constants. See section 11.</dd>
+</dl></div>
+
+<div class="pos" id="p7"><div class="head"><span class="id">P-7</span><h3>Credence display (O-M1)</h3><span class="tag warn">[P] Proposed</span></div><dl>
+<dt>Disagreement</dt><dd>The rationale file lists "numeric in storage, plain bands in display" as locked on Nov 4/5, and also lists O-M1, the same question, as open.</dd>
+<dt>Position</dt><dd class="call">Locked. Close O-M1.</dd>
+<dt>Why</dt><dd>It matches the platform law in <code>AGENTS.md</code> (confidence in plain-language bands) and keeps the arithmetic Layer 2 needs.</dd>
+</dl></div>
+
+<div class="pos" id="p8"><div class="head"><span class="id">P-8</span><h3>Draft source of truth (O-01, RW-O12)</h3><span class="tag warn">[P] Proposed</span></div><dl>
+<dt>Disagreement</dt><dd>The process says drafts are structured JSON blocks rendered to HTML. <code>AGENTS.md</code> and the blueprint say drafting follows a git working-copy pattern where merge is approval. <code>docs/drafting-architecture.md</code> says the canonical representation is undecided and blocks drafting work.</dd>
+<dt>Position</dt><dd class="call">The canonical draft is structured blocks in the database. Each block carries the ids of the facts and authorities it rests on. Versions supersede, never overwrite. Keep the git pattern as the approval semantics: the agent works on a proposed version, Ian's approval is the merge, approved versions are immutable, filed and sent versions are tagged. Do not make a git repository the source of truth.</dd>
+<dt>Why</dt><dd>Rule 7 requires every assertion to trace to facts and authorities. Only links stored as data can be enforced and checked by the verification gates. The process also says files are never case state, and that re-rendering never re-drafts.</dd>
+<dt>Stop gate stands</dt><dd><code>docs/drafting-architecture.md</code> still needs its questions answered and approved before any drafting ticket.</dd>
+</dl></div>
+
+<div class="pos" id="p9"><div class="head"><span class="id">P-9</span><h3>Document granularity</h3><span class="tag warn">[P] Proposed</span></div><dl>
+<dt>Disagreement</dt><dd>RW-D03 (Dec 2) records "schema per type as a type layer that grows." The Dec 22 parsing brief calls schema-per-type up front a tar pit. The rationale file says that was rejected, and also says the four pre-code document decisions are still outstanding. Justice's brief answering them exists on <code>feat/spike-s3</code>, awaiting approval.</dd>
+<dt>Position</dt><dd class="call">Adopt the synthesis in Justice's brief. One thin spine for every document (document, section, paragraph or item) keeping page, position, and confidence. Cheap type and section-role labels from day one. Typed overlays only where a computation needs them. A fact is an assertion record linked to the spans that support or contradict it, not a smaller chunk.</dd>
+<dt>Why</dt><dd>Rule 10. Processing exists to feed computation, so depth goes where computation needs it. Determinism lives in provenance, not in perfect extraction.</dd>
+</dl></div>
+
+<div class="pos" id="p10"><div class="head"><span class="id">P-10</span><h3>Two logs</h3><span class="tag warn">[P] Proposed</span></div><dl>
+<dt>Disagreement</dt><dd>The process defines an append-only case event log as the case's memory. The platform defines an append-only audit trail for every sensitive read and write. No document says whether these are one thing.</dd>
+<dt>Position</dt><dd class="call">Two records with two jobs. The audit trail answers who touched what. The case event log answers what we believed, when, and why it changed. Both are append-only.</dd>
+<dt>Why</dt><dd>Case memory is one of the three problems the product exists to solve. It has to carry reasons an agent can work from, which an access log does not.</dd>
+</dl></div>
+
+<div class="pos" id="p11"><div class="head"><span class="id">P-11</span><h3>Open model decisions where the intention points one way</h3><span class="tag warn">[P] Proposed</span></div>
+<div class="scroll"><table>
+<tr><th>ID</th><th>Question</th><th>Position</th><th>Why</th></tr>
+<tr><td>O-M2</td><td>Judge layer scope</td><td>Branches only.</td><td>Discretion is branched, never given a probability.</td></tr>
+<tr><td>O-M3</td><td>Posture modes</td><td>Posture is an input from day one. Pleading and summary judgment first, trial when a case nears it.</td><td>The gap between pleading and summary judgment is the discovery plan.</td></tr>
+<tr><td>O-M4</td><td>Attack simulation depth</td><td>One move deep, ranked.</td><td>Depth follows evidence of need.</td></tr>
+<tr><td>O-M5</td><td>Who sees results</td><td>A hard rule, not a setting: results inherit the matter's confidentiality and gray-zone review is mandatory.</td><td>Work product, and rule 8.</td></tr>
+</table></div></div>
+</section>
+
+<section id="open">
+<h2><span class="n">11</span>Left open</h2>
+<p class="sub">These are Ian's calls. The intention does not answer them, so this document does not.</p>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+<div class="card"><span class="tag warn">[O] Open</span><h3 style="margin-top:10px">Research sources at launch (O-12-1)</h3><p>CourtListener is reachable. Whether to acquire a licensed source is a purchasing decision. One constraint follows from rule 2: where no reputable source can be reached, the result is a stored authority gap, never a recalled citation.</p></div>
+<div class="card"><span class="tag warn">[O] Open</span><h3 style="margin-top:10px">What real case material may leave the server</h3><p>RW-M01 (Nov 23) makes GLM-4.7 Flash the live model. The Nov 14 runtime addendum carries a Nov 5 ruling that hosted Chinese models are plumbing-test only, sample data only. If GLM falls under that ruling, the two conflict as soon as real case material is involved. Cloud OCR raises the same question, since document bytes leave the server. This needs deciding before any real case material is processed.</p></div>
+<div class="card"><span class="tag warn">[O] Open</span><h3 style="margin-top:10px">Modeling constants</h3><p>The adversary discount (C1), the value of a by-default satisfaction (C4), the band edges (C5), the proof thresholds (0.50, 0.75, 0.90), and the gray zone (0.40 to 0.65) are conventions. The reference engine flags them as awaiting Ian's ratification.</p></div>
+<div class="card"><span class="tag warn">[O] Open</span><h3 style="margin-top:10px">Tenancy (014-D02)</h3><p>One organization per user stands until Ian decides.</p></div>
+<div class="card"><span class="tag warn">[O] Open</span><h3 style="margin-top:10px">Concurrent human edits to a draft (O-02)</h3><p>Undecided. Part of the drafting stop gate.</p></div>
+<div class="card"><span class="tag warn">[O] Open</span><h3 style="margin-top:10px">When the administrative features land (O-12-6)</h3><p>Retention, sharing, and integrations are support (P-1). Their sequencing is Ian's.</p></div>
+</div>
+</section>
+
+<section id="corrections">
+<h2><span class="n">12</span>Corrections owed to the source documents</h2>
+<p class="sub">The originals in <code>docs/reference/battle-sim/</code> stay unchanged. These belong in the rationale file, which governs how the folder is read.</p>
+<ul class="fix">
+<li>The rationale file keeps Claude as baseline and fallback. Superseded by 015-D01 (P-3).</li>
+<li>The rationale file lists O-M1 as open. It is locked (P-7).</li>
+<li>The rationale file says Justice's document strategy brief is outstanding. It exists, dated Dec 22, on <code>feat/spike-s3</code>.</li>
+<li><code>the-process.md</code> stages 0 and 1 refer to an existing matter model and a document pipeline that is already built. That was the old PHP app. Here everything is built from scratch.</li>
+<li><code>battlefield-model.md</code> section 2.1 says "three-valued truth state" and lists five states. It is five.</li>
+</ul>
+</section>
+
+<footer>
+Built from Ian's statements of 2026-12-27; the Battle-Sim reference set (<code>docs/reference/battle-sim/</code> on branch <code>docs/battle-sim-reference</code>), in which <code>the-process.md</code> governs; <code>AGENTS.md</code>; <code>docs/product-blueprint.md</code>; <code>docs/decisions.md</code>; <code>docs/drafting-architecture.md</code>; and Justice's <code>docs/document-strategy-brief.md</code> (branch <code>feat/spike-s3</code>, awaiting approval).
+</footer>
+</div>
+</body>
+</html>

@@ -1,4 +1,5 @@
 mod inspire;
+mod renormalize_documents;
 mod setup_admin;
 
 use laravel::schedule::{self, Schedule};

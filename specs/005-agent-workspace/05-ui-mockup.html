@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en" data-theme="ocean"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vision Systems workspace — Spec 005 mockup, revision 2 (DRAFT)</title>
+<!--
+  Spec 005 agent workspace, revision 2 (2026-12-28). DRAFT — awaits Ian's approval.
+  Supersedes the first draft for layout (kept at 07-evidence/superseded-first-draft/).
+  Single self-contained file, synthetic data only (014-D07). No code ships from this file;
+  it is the visual contract for 05-ui.md. Tokens: Ocean Deep verbatim from design/tokens.md.
+  Agent-first: Ross navigates everywhere; matters and documents are panes the user can
+  also open by hand. Desktop is VS Code-like (rail, sidebar, resizable panes, status bar);
+  at 820px and below it is one pane at a time with the composer always reachable.
+-->
+<style>
+:root{--radius:14px;--radius-sm:8px;--sidebar-w:266px;--rail-w:54px;--ease:cubic-bezier(.32,.72,0,1);--dur-1:.18s;--dur-2:.45s;--dur-3:.65s;--reading-lh:1.6;--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+html[data-theme="ocean"]{--bg:#04141c;--bg-deep:#02090e;--wash:#0a2e44;--glass:rgba(210,240,255,.045);--glass-2:rgba(210,240,255,.075);--glass-3:rgba(210,240,255,.03);--line:rgba(180,225,245,.11);--line-strong:rgba(180,225,245,.18);--txt:#e6f2f7;--mut:#8fb0bf;--mut-2:#6a8a99;--acc:#2ec4d6;--acc-2:#2a7fff;--acc-soft:rgba(46,196,214,.13);--acc-line:rgba(46,196,214,.45);--warn:#e8a13a;--warn-soft:rgba(232,161,58,.10);--warn-line:rgba(232,161,58,.55);--ok:#2ed184;--ok-soft:rgba(46,209,132,.12);--bad:#fb7185;--bad-soft:rgba(251,113,133,.12);--cyan:#4fd1e8;--cyan-soft:rgba(79,209,232,.12);--shadow:0 18px 50px rgba(0,0,0,.5);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{font:14px/var(--reading-lh) var(--font);background:var(--bg-deep);color:var(--txt)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.ic{width:20px;height:20px;flex:none}
+.ic path,.ic circle,.ic rect{vector-effect:non-scaling-stroke}
+.label{font-size:10.5px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:var(--mut);margin:16px 8px 6px}
+.mut{color:var(--mut)}.mut2{color:var(--mut-2)}.small{font-size:12px}
+#app{display:grid;grid-template:"rail side main" minmax(0,1fr) "status status status" 30px/var(--rail-w) var(--sidebar-w) minmax(0,1fr);height:100vh;height:100dvh;background:radial-gradient(1100px 600px at 78% -12%,var(--wash),transparent 60%),var(--bg)}
+#app.noside{--sidebar-w:0px}
+#app.noside #side{display:none}
+/* ---- activity rail ---- */
+#rail{grid-area:rail;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;border-right:1px solid var(--line);background:var(--bg-deep)}
+#rail button{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;color:var(--mut);position:relative;transition:color var(--dur-1) var(--ease),background var(--dur-1) var(--ease)}
+#rail button:hover{color:var(--txt);background:var(--glass-2)}
+#rail button.on{color:var(--acc);background:var(--acc-soft)}
+#rail .grow{flex:1}
+.badge{position:absolute;top:3px;right:3px;background:var(--warn);color:#221500;font-size:10px;font-weight:800;border-radius:9px;padding:0 5px;line-height:16px;min-width:16px}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--acc-soft);border:1px solid var(--acc-line);color:var(--acc);display:grid;place-items:center;font-size:12px;font-weight:800}
+/* ---- sidebar ---- */
+#side{grid-area:side;overflow-y:auto;overflow-x:hidden;background:var(--bg);border-right:1px solid var(--line);padding:12px 10px 20px}
+.sel{width:100%;min-height:42px;background:var(--glass);border:1px solid var(--line-strong);border-radius:10px;padding:0 10px;font-weight:600}
+.jump{display:flex;align-items:center;gap:8px;margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:0 10px;min-height:40px;color:var(--mut)}
+.jump input{flex:1;min-width:0;background:none;border:0;outline:none;font-size:13px;color:var(--txt)}
+.item{display:flex;gap:9px;align-items:center;width:100%;text-align:left;min-height:38px;padding:5px 8px;border-radius:8px;color:var(--txt);transition:background var(--dur-1) var(--ease)}
+.item:hover,.item.on{background:var(--glass-2)}
+.item.on{color:var(--acc)}
+.item .r{margin-left:auto;font-size:11px;color:var(--mut)}
+.item.sub{padding-left:30px;font-size:13px;color:var(--mut)}
+.item .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none;margin-left:auto}
+.item .dot.warn{background:var(--warn)}.item .dot.bad{background:var(--bad)}
+.sidefoot{margin:18px 8px 0;border-top:1px solid var(--line);padding-top:12px}
+/* ---- main + panes ---- */
+#main{grid-area:main;display:flex;flex-direction:column;min-width:0;min-height:0}
+#panes{flex:1;display:flex;min-height:0;padding:10px;gap:0}
+.pane{display:flex;flex-direction:column;min-width:0;min-height:0;flex:1 1 0;border:1px solid var(--line);border-radius:var(--radius);background:var(--glass);overflow:hidden;box-shadow:var(--shadow)}
+.pane.focused{border-color:var(--line-strong)}
+.split{width:10px;flex:none;cursor:col-resize;touch-action:none;position:relative}
+.split::after{content:"";position:absolute;left:4px;top:12%;height:76%;width:2px;border-radius:2px;background:transparent;transition:background var(--dur-1) var(--ease)}
+.split:hover::after,.split:active::after{background:var(--acc-line)}
+.ph{display:flex;align-items:center;gap:4px;padding:2px 6px 2px 14px;border-bottom:1px solid var(--line);min-height:44px;background:var(--glass-3)}
+.ph b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px}
+.ph .sp{flex:1}
+.ph button{min-width:36px;height:36px;border-radius:8px;color:var(--mut);display:grid;place-items:center}
+.ph button:hover{background:var(--glass-2);color:var(--txt)}
+.ph .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.ph .seg button{min-width:0;height:30px;padding:0 10px;border-radius:0;font-size:12px}
+.ph .seg button.on{background:var(--acc-soft);color:var(--acc)}
+.pb{flex:1;overflow:auto;padding:16px;min-height:0;overscroll-behavior:contain}
+.pb.nopad{padding:0}
+</style></head><body>
+<div id="app">
+<header id="top"></header>
+<nav id="rail" aria-label="Views"></nav>
+<aside id="side" aria-label="Explorer"></aside>
+<div id="scrim"></div>
+<main id="main"><div id="panes"></div><div id="askbar"></div></main>
+<nav id="tabs" aria-label="Views"></nav>
+<footer id="status"></footer>
+</div>
+<style>
+/* ---- pills, bands, buttons (Spec 013 family, token-only) ---- */
+.pill{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;border-radius:999px;padding:2px 9px;border:1px solid var(--line-strong);color:var(--mut);white-space:nowrap}
+.pill.ok{color:var(--ok);border-color:var(--ok)}.pill.warn{color:var(--warn);border-color:var(--warn-line)}
+.pill.bad{color:var(--bad);border-color:var(--bad)}.pill.acc{color:var(--acc);border-color:var(--acc-line)}
+.pill.cyan{color:var(--cyan);border-color:var(--cyan)}
+.band{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;border-radius:8px;padding:3px 10px;border:1px solid}
+.band.ok{color:var(--ok);border-color:var(--ok);background:var(--ok-soft)}
+.band.warn{color:var(--warn);border-color:var(--warn-line);background:var(--warn-soft)}
+.band.cyan{color:var(--cyan);border-color:var(--cyan);background:var(--cyan-soft)}
+.band.bad{color:var(--bad);border-color:var(--bad);background:var(--bad-soft)}
+.btn{min-height:42px;padding:0 16px;border-radius:10px;border:1px solid var(--line-strong);font-weight:600;display:inline-flex;align-items:center;gap:8px;justify-content:center;transition:background var(--dur-1) var(--ease)}
+.btn:hover{background:var(--glass-2)}
+.btn.primary{background:var(--acc);color:#032630;border-color:var(--acc)}
+.btn.ghost{border-color:transparent;color:var(--mut)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;background:var(--glass-3)}
+.card.agent{border:1px dashed var(--acc-line);background:var(--acc-soft)}
+.card.gate{border:1.5px solid var(--warn-line);background:var(--warn-soft)}
+.card h3{margin:0 0 6px;font-size:14px}
+.who{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;width:100%;text-align:left;padding:11px 4px;border-bottom:1px solid var(--line);min-height:52px}
+.row:last-child{border-bottom:0}
+.row:hover{background:var(--glass-3)}
+/* ---- status bar ---- */
+#status{grid-area:status;display:flex;gap:18px;align-items:center;padding:0 12px;background:var(--bg);border-top:1px solid var(--line);font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden}
+#status b{color:var(--txt);font-weight:600}
+#status .cov{display:flex;align-items:center;gap:8px}
+.meter{width:90px;height:5px;border-radius:3px;background:var(--glass-2);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ok);border-radius:3px}
+/* ---- chat ---- */
+.msg{margin-bottom:16px;max-width:660px}
+.msg.me{margin-left:auto;background:var(--acc-soft);border:1px solid var(--acc-line);border-radius:16px 16px 4px 16px;padding:9px 14px;width:fit-content;max-width:85%}
+.msg p{margin:0 0 8px}.msg p:last-child{margin-bottom:0}
+.cite{display:inline-block;font-size:11.5px;border:1px solid var(--acc-line);color:var(--acc);border-radius:6px;padding:1px 7px;margin:3px 3px 0 0;background:var(--bg-deep)}
+.cite:hover{background:var(--acc-soft)}
+.activity{border-left:2px solid var(--line-strong);margin:0 0 16px 4px;padding:2px 0 2px 14px}
+.activity div{font-size:12.5px;color:var(--mut);padding:2px 0}
+.activity .done{color:var(--txt)}
+.activity .live{color:var(--acc)}
+@keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
+.dots i{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--acc);margin-right:3px;animation:pulse 1.1s infinite}
+.dots i:nth-child(2){animation-delay:.18s}.dots i:nth-child(3){animation-delay:.36s}
+#ask{padding:10px 12px 12px;border-top:1px solid var(--line);background:var(--bg)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:9px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line-strong);border-radius:999px;padding:5px 12px;font-size:12.5px;color:var(--mut);min-height:34px}
+.chip:hover{border-color:var(--acc-line);color:var(--txt)}
+.composer{display:flex;gap:6px;align-items:flex-end;border:1px solid var(--acc-line);background:var(--bg-deep);border-radius:16px;padding:5px}
+.composer textarea{flex:1;min-width:0;background:none;border:0;outline:none;resize:none;font-size:16px;line-height:1.45;padding:8px 6px;max-height:120px;color:var(--txt)}
+.composer button{width:42px;height:42px;border-radius:12px;flex:none;display:grid;place-items:center;color:var(--mut)}
+.composer button:hover{background:var(--glass-2);color:var(--txt)}
+.composer .send{background:var(--acc);color:#032630}
+.composer .send:hover{background:var(--acc);color:#032630;opacity:.92}
+</style>
+<style>
+/* ---- stage rail + case position ---- */
+.rail{display:flex;flex-wrap:wrap;gap:0;margin:4px 0 16px}
+.stage{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--mut);padding:4px 2px}
+.stage .sd{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line-strong);display:grid;place-items:center;font-size:11px;flex:none}
+.stage.done{color:var(--txt)}.stage.done .sd{border-color:var(--ok);color:var(--ok)}
+.stage.now{color:var(--txt);font-weight:600}.stage.now .sd{border-color:var(--acc);background:var(--acc);color:#032630;box-shadow:0 0 0 4px var(--acc-soft)}
+.stage+.stage::before{content:"";width:16px;height:1px;background:var(--line-strong);margin-right:7px}
+.elem{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:11px 4px;border-bottom:1px solid var(--line)}
+.elem:last-child{border-bottom:0}
+.elem .cog{font-size:11px;color:var(--warn);font-weight:700;white-space:nowrap;padding-top:2px}
+/* ---- document viewer ---- */
+.docwrap{display:flex;min-height:0;height:100%}
+.thumbs{width:76px;flex:none;border-right:1px solid var(--line);padding:10px 8px;overflow:auto;background:var(--bg)}
+.thumb{width:100%;aspect-ratio:3/4;border:1px solid var(--line);border-radius:6px;margin-bottom:8px;background:var(--glass-2);display:grid;place-items:center;font-size:11px;color:var(--mut);cursor:pointer}
+.thumb.on{border-color:var(--acc);color:var(--acc)}
+.docmain{flex:1;display:flex;min-width:0}
+.pagecol{flex:1.15;overflow:auto;padding:18px;display:grid;place-items:start center;background:var(--bg-deep)}
+.page{background:#eef0ea;color:#1d2320;border-radius:4px;padding:30px 28px;max-width:520px;width:100%;font:13.5px/1.65 Georgia,serif;box-shadow:0 10px 34px rgba(0,0,0,.5)}
+.page h4{margin:0 0 14px;font-size:13px;letter-spacing:.06em;text-align:center}
+.page p{margin:0 0 12px;padding:4px 7px;border:2px solid transparent;border-radius:5px;cursor:pointer}
+.page p.hl{border-color:var(--acc-2);background:#d7e9f7}
+.page .pageno{text-align:center;color:#7a837c;font-size:11px;margin-top:16px}
+.textcol{flex:1;border-left:1px solid var(--line);overflow:auto;padding:14px;background:var(--bg)}
+.textcol p{margin:0 0 10px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;font-size:13px;cursor:pointer;background:var(--glass-3)}
+.textcol p.hl{border-color:var(--acc-line);background:var(--acc-soft)}
+.conf{font-size:11px;color:var(--mut)}
+/* ---- docked ask bar (phone, non-chat panes) ---- */
+#askbar{display:none}
+#top,#tabs{display:none}
+/* ---- phone: one pane, drawer, bottom tabs, composer always reachable ---- */
+@media(max-width:820px){
+#app{grid-template:"top" 54px "main" minmax(0,1fr) "tabs" auto/minmax(0,1fr)!important}
+#rail,#status,.split,.ph .wide{display:none}
+#top{grid-area:top;display:flex;align-items:center;gap:4px;padding:0 8px;border-bottom:1px solid var(--line);background:var(--bg)}
+#top button{width:44px;height:44px;display:grid;place-items:center;color:var(--mut)}
+#top .tt{min-width:0;flex:1;line-height:1.3}
+#top .tt b,#top .tt span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#top .tt b{font-size:13.5px}#top .tt span{font-size:11.5px;color:var(--mut)}
+#side{position:fixed;inset:0 auto 0 0;width:min(86vw,330px);z-index:30;transform:translateX(-105%);transition:transform var(--dur-2) var(--ease)}
+#app.drawer #side{transform:none}
+#app.drawer #scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:20}
+#panes{padding:0}
+.pane{display:none;border:0;border-radius:0;box-shadow:none}
+.pane.active{display:flex}
+.docmain{flex-direction:column}.thumbs{display:none}
+.pagecol{padding:12px}.textcol{border-left:0;border-top:1px solid var(--line)}
+#askbar{display:block;border-top:1px solid var(--line);background:var(--bg);padding:8px 10px}
+#askbar:empty{display:none}
+#askbar .peekbar{width:100%;text-align:left;border:1px solid var(--acc-line);border-radius:12px;padding:9px 12px;background:var(--bg-deep);font-size:12.5px;color:var(--mut)}
+#askbar .peekbar b{color:var(--acc)}
+#tabs{grid-area:tabs;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:var(--bg-deep);padding-bottom:env(safe-area-inset-bottom)}
+#tabs button{min-height:58px;font-size:11px;color:var(--mut);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#tabs button.on{color:var(--acc)}
+#tabs .badge{right:16%}
+.item{min-height:44px}
+.btn{flex:1}
+.acts .btn{flex:1 1 auto}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<script>
+const $=s=>document.querySelector(s), phone=()=>matchMedia('(max-width:820px)').matches;
+const ico=(p)=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const I={chat:ico('<path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/>'),case:ico('<path d="M12 3v18M5 7l7-4 7 4M3 13l2-6 2 6a3.5 3.5 0 0 1-4 0zM17 13l2-6 2 6a3.5 3.5 0 0 1-4 0zM8 21h8"/>'),docs:ico('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>'),needs:ico('<path d="M12 8v5M12 16.5v.5"/><path d="M10.3 3.9 2.6 17a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>'),matters:ico('<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/>'),draft:ico('<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'),menu:ico('<path d="M4 6h16M4 12h16M4 18h16"/>'),x:ico('<path d="M18 6 6 18M6 6l12 12"/>'),max:ico('<path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/>'),plus:ico('<path d="M12 5v14M5 12h14"/>'),mic:ico('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),send:ico('<path d="M12 19V5M5 12l7-7 7 7"/>'),clip:ico('<path d="M21 12.5l-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8L13 5a3.7 3.7 0 0 1 5.2 5.2l-8.2 8.2a1.8 1.8 0 0 1-2.6-2.6L15 8.5"/>'),check:ico('<path d="M20 6 9 17l-5-5"/>')};
+const matters={harbor:['Harbor Lane v. Meridian Lending','Defense · Consumer lending'],ortiz:['Ortiz wage claim','Offense · Employment']};
+const S={matter:'harbor',open:['chat','case'],active:'chat',max:null,hl:1,thread:'main',posture:false,grow:{},log:{main:[],response:[]},thinking:false};
+const views={chat:['Chat','chat'],case:['Case','case'],docs:['Files','docs'],needs:['Needs you','needs'],matters:['Matters','matters']};
+const titles={chat:'Ross',case:'Where we stand',docs:'Documents',doc:'Demand letter.pdf',needs:'Needs you',matters:'Matters',draft:'Draft response'};
+const pill=(t,c='')=>`<span class="pill ${c}">${t}</span>`, band=(t,c='')=>`<span class="band ${c}">${t}</span>`;
+const cite=(t,i)=>`<button class="cite" data-cite="${i}">${t}</button>`;
+const go=(t,p,c='')=>`<button class="btn ${c}" data-open="${p}">${t}</button>`;
+const needCount=()=>S.posture?1:2;
+const paras=['NOTICE OF DEFAULT AND DEMAND FOR PAYMENT','Our records show a past due balance of $2,318.40 on account ending 4471 as of October 2, 2026.','Payment must be received within ten (10) days of the date of this letter, or the collateral may be recovered without further notice.','If you dispute any part of this balance, write to us and state the amount you dispute.'];
+const postureCard=()=>S.posture?`<div class="card"><h3>Posture confirmed</h3><p class="small mut" style="margin:0">Defense — keep the car and cut the balance to what is proven. Confirmed by you; the law is retrieved only from here.</p></div>`
+:`<div class="card gate"><div class="who" style="color:var(--warn)">Your decision · stage 3</div><h3>Confirm the posture</h3><p class="small" style="margin:0">Defense: keep the car and cut the balance to what is proven. No law is gathered until you confirm, and only your tap on this card confirms it — never words in the chat.</p><div class="acts"><button class="btn primary" data-confirm>Confirm posture</button><button class="btn" data-say="I want to change the posture">Change it</button></div></div>`;
+const balanceCard=()=>`<div class="card gate"><div class="who" style="color:var(--warn)">Your decision</div><h3>Which balance is right?</h3><p class="small" style="margin:0">The letter says <b>$2,318.40</b>. The account history ends at <b>$4,183.40</b> after a later charge. Ross won't carry either number into a draft until you settle it.</p><div class="acts">${go('Open the letter','doc')}<button class="btn" data-say="Treat the balance as disputed">Mark disputed</button></div></div>`;
+const stageRail=()=>{const steps=['Opening','Intake','Summary','Intention','Claims','Law','Elements','Facts','Mapping','Assess','Compute','Simulate','Outline','Draft'];const now=S.posture?4:3;
+return `<div class="rail" aria-label="Process stage">${steps.map((s,i)=>`<span class="stage ${i<now?'done':i===now?'now':''}"><span class="sd">${i<now?'✓':i+1}</span>${s}</span>`).join('')}</div>`};
+const caseBody=()=>S.matter!=='harbor'?'<p class="mut">Nothing has been computed for this matter yet. Ross is still reading its documents.</p>':stageRail()+postureCard()+(S.posture?
+`<div class="card"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h3 style="margin:0">Their claim: balance owed</h3>${band('Gray zone','warn')}</div>
+<p class="small mut">As strong as its weakest element. Judge discretion is branched, never scored. 6 of 223 pages are not yet read, so this position is incomplete and says so.</p>
+${[['A loan agreement exists','Supported','ok',''],['The amount claimed is correct','Contested','warn',''],['They hold the right to collect','Missing','bad','Center of gravity'],['Required notice was sent','Missing','bad','']].map(e=>`<button class="elem" data-say="Explain the element: ${e[0]}"><span style="flex:1"><b>${e[0]}</b><br><span class="small mut">${e[3]?'The flip kills the claim — cheapest attack first.':'Press to see what supports it.'}</span></span>${e[3]?'<span class="cog">CENTER OF GRAVITY</span>':''}${pill(e[1],e[2])}</button>`).join('')}</div>
+<div class="card agent"><div class="who">What would change it most</div><p style="margin:0">Whether they can show the account was assigned to them. Sensitivity runs after the posture and the law, and it sets the order of argument before a word is drafted.</p><div class="acts"><button class="btn" data-say="Draft a discovery request for the assignment papers">Draft the discovery request</button>${go('Open the draft pane','draft')}</div></div>
+<p class="small mut">Not a prediction of a court. A witness's live credibility and a judge's temperament are never computed.</p>`
+:`<div class="card"><div class="who">Seen in the documents, not yet weighed</div>${['The two balances in the record do not match','No proof found yet that the account was assigned to them','No notice of sale found so far'].map(o=>`<button class="row" data-say="Explain: ${o}"><span>${o}</span><span class="mut">›</span></button>`).join('')}<p class="small mut" style="margin:10px 0 0">6 of 223 pages are not yet read. Nothing above is weighed until the posture is confirmed and the controlling law is retrieved.</p></div>`);
+const askHTML=`<div id="ask"><div class="chips">${['What are our issues and defenses?','Open the demand letter','What needs me?','Show where we stand'].map(c=>`<button class="chip" data-say="${c}">${c}</button>`).join('')}</div>
+<form class="composer" id="form"><button type="button" aria-label="Attach a document" title="Attach a document">${I.clip}</button><textarea id="q" rows="1" aria-label="Ask Ross" placeholder="Ask Ross, or say where to go…"></textarea><button type="button" aria-label="Speak instead of typing" title="Speak instead of typing">${I.mic}</button><button class="send" aria-label="Send">${I.send}</button></form></div>`;
+const body={
+chat:()=>{const log=S.log[S.thread]||[];const head=S.thread==='main'
+?`<div class="msg"><div class="who">Ross · Main chat</div><p>Morning. I finished the 3 new pages from Meridian Lending. <b>One balance does not match the account history</b>, and two decisions are waiting on you. Nothing is filed or sent without you.</p><div>${cite('Demand letter · p.1 ¶2',1)}${cite('Account history · p.14',3)}</div><div class="acts">${go('See what needs me','needs','primary')}${go('Show where we stand','case')}</div></div>
+<div class="activity" aria-label="Ross activity"><div class="done">✓ Read Demand letter, 3 pages</div><div class="done">✓ Compared balances across 2 documents</div><div class="live"><span class="dots"><i></i><i></i><i></i></span> Reading Loan agreement, page 9 of 14…</div></div>`
+:`<div class="msg"><div class="who">Ross · Side chat</div><p>Side chat on the <b>response to their demand letter</b>. It shares the case record with the main chat. Drafting stays locked until the outline is approved in the Case pane.</p><div class="acts">${go('Show what blocks drafting','draft','primary')}</div></div>`;
+return head+log.map(m=>m.me?`<div class="msg me">${m.t}</div>`:`<div class="msg"><div class="who">Ross</div>${m.t}</div>`).join('')+(S.thinking?`<div class="msg"><div class="who">Ross</div><span class="dots"><i></i><i></i><i></i></span> <span class="small mut">Working from the record…</span></div>`:'')},
+docs:()=>`<div style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><span class="small mut">217 of 223 pages read</span><span class="meter"><i style="width:97%"></i></span>${pill('6 pages unread','warn')}</div>`
++[['Demand letter.pdf','Theirs · 3 pages · read twice, values agree',pill('Ready','ok'),'1'],['Account statements.pdf','Theirs · 20 pages · page 7 could not be read',pill('Check page 7','bad'),null],['Loan agreement.pdf','Ours · reading page 9 of 14',pill('Reading','acc'),null],['Your account of events','Narrative · your words, kept verbatim',pill('Saved'),null]].map(d=>`<button class="row" ${d[3]?`data-cite="${d[3]}"`:`data-say="Open ${d[0]}"`}><span><b>${d[0]}</b><br><span class="mut small">${d[1]}</span></span>${d[2]}</button>`).join('')
++`<div class="acts"><button class="btn" data-say="Add a document to this matter">Add a document</button><button class="btn" data-say="Retry page 7 of the account statements">Retry page 7</button></div><p class="small mut">A file is never altered. A corrected reading sits beside the original, and both stay visible.</p>`,
+doc:()=>`<div class="docwrap"><div class="thumbs">${[1,2,3].map(n=>`<button class="thumb ${n===1?'on':''}" data-say="Show page ${n} of the demand letter">p.${n}</button>`).join('')}</div><div class="docmain"><div class="pagecol"><div class="page"><h4>NOTICE OF DEFAULT AND DEMAND FOR PAYMENT</h4>${paras.slice(1).map((p,i)=>`<p class="${i+1===S.hl?'hl':''}" data-cite="${i+1}">${p}</p>`).join('')}<div class="pageno">— Page 1 of 3 —</div></div></div><div class="textcol"><div class="label" style="margin-top:0">What Ross read · tap to locate</div>${paras.slice(1).map((p,i)=>`<p class="${i+1===S.hl?'hl':''}" data-cite="${i+1}">${p}<br><span class="conf">¶${i+2} · page 1 · read with high confidence</span></p>`).join('')}<div class="acts"><button class="btn" data-say="What does the highlighted paragraph affect?">Ask about this paragraph</button><button class="btn" data-say="Correct the balance in paragraph 2">Correct this text</button></div></div></div></div>`,
+case:caseBody,
+needs:()=>postureCard()+balanceCard()+`<p class="small mut">Decisions change only from these cards. Telling Ross “confirmed” in the chat points you back here — it never settles anything by itself.</p>`,
+matters:()=>Object.entries(matters).map(([k,m])=>`<button class="row" data-matter="${k}"><span><b>${m[0]}</b><br><span class="mut small">${m[1]}</span></span>${k===S.matter?pill('Open','acc'):pill('Open','')}</button>`).join('')+`<div class="acts"><button class="btn" data-say="Start a new matter">New matter</button></div>`,
+draft:()=>`<div class="card agent"><div class="who">Draft · stage 14 of 15</div><h3>Drafting comes late, on purpose</h3><p class="small">The outline sets the order of argument from the simulation. Every sentence then traces to a fact and an authority, and four checks run before you see it: citations, facts, the other side's attack, and prose.</p><div class="small">${S.posture?'✓':'○'} Posture confirmed by you<br>○ Claims confirmed, held, or rejected by you<br>○ Controlling law retrieved, never recalled<br>○ Facts mapped to elements, gaps priced<br>○ Simulation and strategy reviewed by you<br>○ Outline approved by you</div><div class="acts"><button class="btn" data-say="Why can't you draft yet?">Why not yet?</button>${go('Go to what blocks it','case')}</div></div><div class="card"><h3>No draft exists yet</h3><p class="small mut" style="margin:0">When one does, it arrives here as a proposed version. Your approval is the merge; approved versions never change, and filed or sent versions are tagged.</p></div>`};
+function open(p){if(!S.open.includes(p))S.open.push(p);const mx=innerWidth>1280?3:2;while(S.open.length>mx){const i=S.open.findIndex(x=>x!=='chat'&&x!==p);if(i<0)break;S.open.splice(i,1)}S.active=p;S.max=null;$('#app').classList.remove('drawer');render()}
+function sidebar(){return `<select class="sel" id="matter" aria-label="Current matter">${Object.entries(matters).map(([k,m])=>`<option value="${k}" ${k===S.matter?'selected':''}>${m[0]}</option>`).join('')}</select>
+<label class="jump">${I.chat}<input id="jump" placeholder="Ask or jump to…" aria-label="Ask or jump to"></label>
+<div class="label">Chats</div>
+<button class="item ${S.thread==='main'?'on':''}" data-thread="main">${I.chat} Main chat</button>
+<button class="item ${S.thread==='response'?'on':''}" data-thread="response">${I.chat} Response to demand</button>
+<button class="item" data-say="Start a side chat on the notice question">${I.plus} New side chat</button>
+<div class="label">Case</div>
+<button class="item" data-open="case">${I.case} Where we stand ${S.posture?pill('Gray zone','warn'):''}</button>
+<button class="item" data-open="needs">${I.needs} Needs you<span class="r">${needCount()} waiting</span></button>
+<button class="item" data-open="draft">${I.draft} Drafts</button>
+<div class="label">Documents</div>
+<button class="item" data-open="docs">${I.docs} All documents<span class="r">4 files</span></button>
+<button class="item sub" data-cite="1">Demand letter.pdf<span class="dot"></span></button>
+<button class="item sub" data-say="Open Account statements.pdf">Account statements.pdf<span class="dot bad"></span></button>
+<button class="item sub" data-say="Open the Loan agreement">Loan agreement.pdf<span class="dot warn"></span></button>
+<div class="label">Workspace</div>
+<button class="item" data-open="matters">${I.matters} All matters</button>
+<div class="sidefoot"><div class="label" style="margin-top:0">Coverage</div><div class="small mut">217 of 223 pages read. Search and analysis say what they did not cover — 6 pages are still unread.</div></div>`}
+function render(){
+ const list=phone()?[S.active]:S.max?[S.max]:S.open, host=$('#panes');
+ host.innerHTML=list.map((p,i)=>`${i?'<div class="split" role="separator" aria-label="Resize panes"></div>':''}<section class="pane ${p===S.active?'active focused':''}" data-p="${p}" style="flex-grow:${S.grow[p]||1}"><div class="ph"><b>${titles[p]}</b>${p==='chat'?`<span class="seg" role="tablist" aria-label="Chat thread"><button class="${S.thread==='main'?'on':''}" data-thread="main">Main</button><button class="${S.thread==='response'?'on':''}" data-thread="response">Side chat</button></span>`:''}<span class="sp"></span><button class="wide" data-max="${p}" aria-label="${S.max?'Restore':'Maximize'} pane">${I.max}</button><button class="wide" data-close="${p}" aria-label="Close pane">${I.x}</button></div><div class="pb ${p==='doc'?'nopad':''}">${body[p]()}</div>${p==='chat'?askHTML:''}</section>`).join('')||'<div class="pb mut">Nothing is open. Ask Ross, or pick a view on the left.</div>';
+ const cb=host.querySelector('[data-p="chat"] .pb'); if(cb&&(S.log[S.thread]||[]).length)cb.scrollTop=cb.scrollHeight;
+ $('#side').innerHTML=sidebar();
+ const badge=k=>k==='needs'?`<i class="badge">${needCount()}</i>`:'';
+ $('#rail').innerHTML=`<button data-side aria-label="Toggle sidebar" title="Toggle sidebar">${I.menu}</button>`+Object.entries(views).map(([k,v])=>`<button class="${S.open.includes(k)||(k==='docs'&&S.open.includes('doc'))?'on':''}" data-open="${k}" title="${v[0]}" aria-label="${v[0]}">${I[v[1]]}${badge(k)}</button>`).join('')+`<span class="grow"></span><button data-open="draft" title="Drafts" aria-label="Drafts">${I.draft}</button><span class="avatar" title="Ian" aria-label="Signed in as Ian">I</span>`;
+ $('#tabs').innerHTML=Object.entries(views).map(([k,v])=>`<button class="${S.active===k||(k==='docs'&&S.active==='doc')?'on':''}" data-open="${k}">${I[v[1]]}${v[0]}${badge(k)}</button>`).join('');
+ $('#top').innerHTML=`<button data-side aria-label="Menu">${I.menu}</button><div class="tt"><b>${matters[S.matter][0]}</b><span>${titles[S.active]} · Ross is reading page 9 of 14</span></div><button data-open="needs" aria-label="Needs you">${I.needs}${needCount()?`<i class="badge">${needCount()}</i>`:''}</button>`;
+ $('#status').innerHTML=`<span><b>${matters[S.matter][0]}</b></span><span>Stage ${S.posture?'4 · Claims and defenses':'3 · Intention and strategy'}</span><span>Next: <b>${S.posture?'confirm claims':'confirm the posture'}</b></span><span class="cov">Coverage <span class="meter"><i style="width:97%"></i></span> 217/223 pages</span><span>4 open gaps · nothing computed on unread pages</span>`;
+ $('#askbar').innerHTML=phone()&&S.active!=='chat'?`<button class="peekbar" data-open="chat"><b>Ross</b> · ${(S.log[S.thread]||[]).slice(-1)[0]?.t.replace(/<[^>]+>/g,'')||'Ask me anything about this matter — I will open it here.'} <span style="float:right">Ask ›</span></button>`:'';
+ const f=$('#form'); if(f)f.addEventListener('submit',e=>{e.preventDefault();const q=$('#q');const v=q.value.trim();if(v){q.value='';q.style.height='auto';say(v)}});
+ const q=$('#q'); if(q){q.addEventListener('input',()=>{q.style.height='auto';q.style.height=Math.min(120,q.scrollHeight)+'px'});q.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();f.requestSubmit()}})}
+}
+function say(t){const q=t.toLowerCase(),log=S.log[S.thread]||(S.log[S.thread]=[]);let r,p=null;
+ if(/^confirm(ed)?$/.test(q.trim())||q==='confirm the posture'){r='<p>That one is yours, not mine. I have opened Needs you — it changes only when you tap <b>Confirm posture</b> on the card, so the record shows who decided.</p>';p='needs'}
+ else if(/defen|issue|stand|element/.test(q)){p='case';r=`<p>Three candidates to press, in the order the simulation will test: <b>the amount</b>, <b>their right to collect</b>, and <b>notice</b>. The controlling law is not retrieved yet, so these are candidates to confirm — not settled defenses.</p><div>${cite('Demand letter · p.1 ¶2',1)}</div>`}
+ else if(/demand|letter|paragraph|balance|cite|source/.test(q)&&!/disputed/.test(q)){p='doc';S.hl=/ten|days|paragraph 3/.test(q)?2:1;r=`<p>Opened the original beside what I read. The paragraph you asked about is highlighted on both — tap either side to locate the other.</p><div>${cite('Demand letter · p.1 ¶'+(S.hl+1),S.hl)}</div>`}
+ else if(/need|decision|waiting/.test(q)){p='needs';r=`<p>${needCount()} decision${needCount()>1?'s are':' is'} waiting on you. I opened them — each one settles only from its own card.</p>`}
+ else if(/draft|respon|discovery|write/.test(q)){p='draft';r='<p>Not yet — and the Draft pane shows exactly what has to happen first. Drafting is stage 14 because everything before it is what makes the draft safe to sign.</p>'}
+ else if(/matter/.test(q)){p='matters';r='<p>Here are your matters. Everything — documents, deadlines, the case position — hangs off one of these.</p>'}
+ else if(/document|file|statement|agreement|page 7|retry|add/.test(q)){p='docs';r='<p>Here is the supply chain for this matter, with its coverage stated plainly: 217 of 223 pages read, page 7 of the statements still unreadable.</p>'}
+ else if(/side chat/.test(q)){S.thread='response';p='chat';r='<p>Side chat opened on the response. It shares the case record; it does not fork it.</p>'}
+ else r='<p>I cannot find that in this matter yet, so I will not guess. I noted it as a gap — try a document name, or ask what needs you.</p>';
+ log.push({me:1,t:t.replace(/</g,'&lt;')},{t:r});
+ if(p&&p!=='chat')open(p); else render();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-open],[data-say],[data-cite],[data-close],[data-max],[data-side],[data-matter],[data-thread],[data-confirm],#scrim');if(!b)return;const d=b.dataset;
+ if(b.id==='scrim'){$('#app').classList.remove('drawer');return}
+ if('side'in d){phone()?$('#app').classList.toggle('drawer'):$('#app').classList.toggle('noside');return}
+ if(d.open)return open(d.open);
+ if(d.say)return say(d.say);
+ if(d.cite!==undefined){S.hl=+d.cite;S.active='doc';return open('doc')}
+ if(d.close){S.open=S.open.filter(x=>x!==d.close);S.max=null;if(!S.open.length)S.open=['chat'];S.active=S.open[0];return render()}
+ if(d.max){S.max=S.max?null:d.max;return render()}
+ if(d.matter){S.matter=d.matter;S.open=['chat','case'];S.posture=false;return open('chat')}
+ if(d.thread){S.thread=d.thread;return open('chat')}
+ if('confirm'in d){S.posture=true;const log=S.log.main;log.push({t:'<p>Posture confirmed by you and recorded. I will retrieve the controlling law next — fetched, never recalled — and I will hunt the adverse authority with the same energy.</p>'});return render()}
+});
+document.addEventListener('change',e=>{if(e.target.id==='matter'){S.matter=e.target.value;S.posture=false;render()}if(e.target.id==='jump'&&e.target.value.trim())say(e.target.value.trim())});
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();open('chat');setTimeout(()=>$('#q')?.focus(),0)}});
+document.addEventListener('pointerdown',e=>{const s=e.target.closest('.split');if(!s)return;const a=s.previousElementSibling,b=s.nextElementSibling,x=e.clientX,wa=a.offsetWidth,wb=b.offsetWidth,g=(+a.style.flexGrow||1)+(+b.style.flexGrow||1);
+ const move=m=>{const n=Math.min(wa+wb-280,Math.max(280,wa+m.clientX-x));S.grow[a.dataset.p]=a.style.flexGrow=g*n/(wa+wb);S.grow[b.dataset.p]=b.style.flexGrow=g-g*n/(wa+wb)};
+ const up=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up)};addEventListener('pointermove',move);addEventListener('pointerup',up)});
+let was=phone();addEventListener('resize',()=>{if(was!==phone()){was=phone();$('#app').classList.remove('drawer','noside');render()}});
+render();
+</script></body></html>
+
+
+
+
+

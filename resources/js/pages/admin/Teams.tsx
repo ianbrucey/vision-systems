@@ -40,16 +40,16 @@ export default function Teams() {
     return (
         <Authenticated>
             <h1 className="text-xl font-semibold">Teams</h1>
-            <p className="mt-1 text-sm text-[#93a4bd]">
-                {props.orgName ?? 'Your organization'} · Teams group people inside your
-                organization. Team names are unique.
+            <p className="mt-1 text-sm text-mut">
+                {props.orgName ?? 'Your organization'} · Teams group people inside your organization. Team names are
+                unique.
             </p>
 
             <div className="mt-6">
                 <StatusBanner status={props.status} />
             </div>
 
-            <section className="rounded-xl border border-[#22304d] bg-[#111c30] p-5">
+            <section className="rounded-xl border border-line-strong bg-glass-2 p-5">
                 <h2 className="font-medium">Create a team</h2>
                 <form onSubmit={submit} noValidate className="mt-4">
                     <Field label="Name" htmlFor="name" error={errors.name}>
@@ -63,20 +63,16 @@ export default function Teams() {
                         />
                     </Field>
 
-                    <button
-                        type="submit"
-                        disabled={processing}
-                        className={`${primaryButtonClass} mt-6`}
-                    >
+                    <button type="submit" disabled={processing} className={`${primaryButtonClass} mt-6`}>
                         Create team
                     </button>
                 </form>
             </section>
 
-            <section className="mt-6 overflow-x-auto rounded-xl border border-[#22304d] bg-[#111c30]">
+            <section className="mt-6 overflow-x-auto rounded-xl border border-line-strong bg-glass-2">
                 <table className="w-full text-left text-sm">
                     <thead>
-                        <tr className="border-b border-[#22304d] text-xs uppercase tracking-wide text-[#93a4bd]">
+                        <tr className="border-b border-line-strong text-xs uppercase tracking-wide text-mut">
                             <th className="px-4 py-3 font-medium">Name</th>
                             <th className="px-4 py-3 font-medium">Members</th>
                             <th className="px-4 py-3 font-medium">Created</th>
@@ -88,23 +84,20 @@ export default function Teams() {
                     <tbody>
                         {props.teams.length === 0 && (
                             <tr>
-                                <td colSpan={4} className="px-4 py-6 text-center text-[#93a4bd]">
+                                <td colSpan={4} className="px-4 py-6 text-center text-mut">
                                     No teams yet.
                                 </td>
                             </tr>
                         )}
                         {props.teams.map((team) => (
-                            <tr key={team.id} className="border-b border-[#22304d] last:border-0">
+                            <tr key={team.id} className="border-b border-line-strong last:border-0">
                                 <td className="px-4 py-3">
-                                    <Link
-                                        href={`/admin/teams/${team.id}`}
-                                        className="text-[#5b8def] hover:underline"
-                                    >
+                                    <Link href={`/admin/teams/${team.id}`} className="text-acc hover:underline">
                                         {team.name}
                                     </Link>
                                 </td>
                                 <td className="px-4 py-3">{team.member_count}</td>
-                                <td className="px-4 py-3 text-[#93a4bd]">
+                                <td className="px-4 py-3 text-mut">
                                     {new Date(team.created_at).toLocaleDateString(undefined, {
                                         month: 'short',
                                         day: 'numeric',
@@ -115,7 +108,7 @@ export default function Teams() {
                                     <button
                                         type="button"
                                         onClick={() => remove(team.id, team.name)}
-                                        className="text-[#e8a0a0] hover:underline"
+                                        className="text-bad hover:underline"
                                     >
                                         Delete
                                     </button>

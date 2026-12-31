@@ -1,0 +1,1081 @@
+<!doctype html>
+<html lang="en" data-theme="ocean">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vision Systems — Document Intake UX &amp; OCR Audit (2026-12-30)</title>
+  <style>
+    :root {
+      --bg: #04141c;
+      --bg-deep: #02090e;
+      --wash: #0a2e44;
+      --glass: rgba(210, 240, 255, 0.045);
+      --glass-2: rgba(210, 240, 255, 0.075);
+      --glass-3: rgba(210, 240, 255, 0.03);
+      --line: rgba(180, 225, 245, 0.11);
+      --line-strong: rgba(180, 225, 245, 0.18);
+      --txt: #e6f2f7;
+      --mut: #8fb0bf;
+      --mut-2: #6a8a99;
+      --acc: #2ec4d6;
+      --acc-2: #2a7fff;
+      --acc-soft: rgba(46, 196, 214, 0.13);
+      --acc-line: rgba(46, 196, 214, 0.45);
+      --warn: #e8a13a;
+      --warn-soft: rgba(232, 161, 58, 0.1);
+      --warn-line: rgba(232, 161, 58, 0.55);
+      --ok: #2ed184;
+      --ok-soft: rgba(46, 209, 132, 0.12);
+      --bad: #fb7185;
+      --bad-soft: rgba(251, 113, 133, 0.12);
+      --shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
+      --btn-txt: #032630;
+      --radius: 14px;
+      --radius-sm: 8px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background:
+        radial-gradient(900px 520px at 10% -10%, var(--wash), transparent 60%),
+        radial-gradient(700px 420px at 95% 0%, rgba(42, 127, 255, 0.14), transparent 55%),
+        var(--bg);
+      color: var(--txt);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    a { color: var(--acc); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    code {
+      font-family: var(--mono);
+      font-size: 0.87em;
+      background: var(--glass-2);
+      border: 1px solid var(--line);
+      padding: 0.12em 0.38em;
+      border-radius: 5px;
+      color: var(--txt);
+    }
+
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 32px 20px 80px;
+    }
+
+    header.hero {
+      background: var(--glass);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--acc);
+      margin: 0 0 8px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.5rem, 3.2vw, 2.2rem);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--mut);
+      max-width: 72ch;
+    }
+
+    .meta {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--mut);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border: 1px solid var(--line-strong);
+      background: var(--glass-2);
+      color: var(--txt);
+      white-space: nowrap;
+    }
+
+    .pill.p0 { color: var(--bad); background: var(--bad-soft); border-color: rgba(251, 113, 133, 0.45); }
+    .pill.p1 { color: var(--warn); background: var(--warn-soft); border-color: var(--warn-line); }
+    .pill.p2 { color: var(--acc); background: var(--acc-soft); border-color: var(--acc-line); }
+    .pill.p3 { color: var(--mut); background: var(--glass-2); border-color: var(--line-strong); }
+    .pill.ok { color: var(--ok); background: var(--ok-soft); border-color: rgba(46, 209, 132, 0.4); }
+    .pill.tag-d { color: var(--ok); border-color: rgba(46, 209, 132, 0.4); background: var(--ok-soft); }
+    .pill.tag-p { color: var(--acc); border-color: var(--acc-line); background: var(--acc-soft); }
+    .pill.tag-o { color: var(--warn); border-color: var(--warn-line); background: var(--warn-soft); }
+
+    nav.toc {
+      margin: 22px 0 32px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    nav.toc a {
+      background: var(--glass);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 13px;
+      color: var(--txt);
+    }
+
+    nav.toc a:hover {
+      border-color: var(--acc-line);
+      background: var(--acc-soft);
+      text-decoration: none;
+    }
+
+    section {
+      margin-top: 36px;
+    }
+
+    h2 {
+      font-size: 1.3rem;
+      margin: 0 0 6px;
+      letter-spacing: -0.01em;
+    }
+
+    .section-lead {
+      margin: 0 0 18px;
+      color: var(--mut);
+      font-size: 0.96rem;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+    }
+
+    .stat {
+      background: var(--glass);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .stat .label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--mut);
+    }
+
+    .stat .val {
+      font-size: 1.7rem;
+      font-weight: 700;
+      margin-top: 4px;
+      line-height: 1.15;
+    }
+
+    .stat .val.bad { color: var(--bad); }
+    .stat .val.ok { color: var(--ok); }
+    .stat .val.acc { color: var(--acc); }
+
+    .stat .note {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--mut);
+    }
+
+    .callout {
+      margin-top: 16px;
+      background: var(--warn-soft);
+      border: 1px solid var(--warn-line);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      font-size: 0.95rem;
+    }
+
+    .callout.danger {
+      background: var(--bad-soft);
+      border-color: rgba(251, 113, 133, 0.45);
+    }
+
+    .callout.info {
+      background: var(--acc-soft);
+      border-color: var(--acc-line);
+    }
+
+    .callout strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .issue-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .issue {
+      background: var(--glass);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+    }
+
+    .issue-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .issue-rank {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--mut);
+    }
+
+    .issue h3 {
+      margin: 0;
+      font-size: 1.05rem;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .issue p {
+      margin: 6px 0;
+      font-size: 0.94rem;
+      color: var(--txt);
+    }
+
+    .issue .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .issue .box {
+      background: var(--glass-3);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      font-size: 0.88rem;
+    }
+
+    .issue .box b {
+      display: block;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--mut);
+      margin-bottom: 4px;
+    }
+
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin: 14px 0 18px;
+    }
+
+    .step {
+      background: var(--glass);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      position: relative;
+    }
+
+    .step .num {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--acc);
+      font-weight: 700;
+    }
+
+    .step h4 {
+      margin: 4px 0 4px;
+      font-size: 0.95rem;
+    }
+
+    .step p {
+      margin: 0;
+      font-size: 0.83rem;
+      color: var(--mut);
+    }
+
+    .step.warn {
+      border-color: var(--warn-line);
+      background: var(--warn-soft);
+    }
+
+    .step.bad {
+      border-color: rgba(251, 113, 133, 0.45);
+      background: var(--bad-soft);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--glass);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.89rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    th {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--mut);
+      background: var(--glass-3);
+      white-space: nowrap;
+    }
+
+    .phase {
+      background: var(--glass);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 12px;
+    }
+
+    .phase-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .phase h3 { margin: 0; font-size: 1.03rem; }
+
+    .phase ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+      font-size: 0.92rem;
+    }
+
+    .phase li { margin: 5px 0; }
+
+    .qa {
+      display: grid;
+      gap: 12px;
+    }
+
+    .qa-item {
+      background: var(--glass);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+
+    .qa-item h3 {
+      margin: 0 0 6px;
+      font-size: 0.98rem;
+      color: var(--acc);
+    }
+
+    .qa-item p {
+      margin: 0;
+      font-size: 0.92rem;
+    }
+
+    footer {
+      margin-top: 48px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--mut);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <p class="eyebrow">Vision Systems · Spec 004 Live Review</p>
+      <h1>Document Intake UX, Architecture &amp; OCR Audit</h1>
+      <p class="subtitle">
+        A complete breakdown of every issue raised during Ian’s Dec 30 live walkthrough,
+        ranked by importance, paired with what our database and code actually revealed about
+        OCR and storage right now — plus a phased plan to fix the experience before building
+        anything else on top of it.
+      </p>
+      <div class="meta">
+        <span>Date: 2026-12-30</span>
+        <span>Branch: <code>feat/document-intake</code></span>
+        <span>Status: Review &amp; decisions needed before next code pass</span>
+      </div>
+    </header>
+
+    <nav class="toc" aria-label="Sections">
+      <a href="#snapshot">Live DB Snapshot</a>
+      <a href="#issues">Issues Ranked (P0 → P3)</a>
+      <a href="#ocr">How “Reading” &amp; OCR Work</a>
+      <a href="#storage">How Data Is Stored</a>
+      <a href="#formats">Multi-Format Intake</a>
+      <a href="#plan">Proposed Next Steps</a>
+      <a href="#qa">Direct Answers</a>
+    </nav>
+
+    <section id="snapshot">
+      <h2>Live snapshot from your local test</h2>
+      <p class="section-lead">
+        Counts only from your local <code>vision_systems</code> database after uploading
+        <code>PLAINTIFF'S FIRST SET OF WRITTEN DISCOVERY</code> (18 pp) and
+        <code>PLAINTIFF'S MOTION TO COMPEL DISCOVERY RESPONSES-1</code> (37 pp). No document text is included here.
+      </p>
+      <div class="stats">
+        <div class="stat">
+          <div class="label">Pages processed</div>
+          <div class="val ok">55 / 55</div>
+          <div class="note">0 failed, 0 blank, 0 stuck</div>
+        </div>
+        <div class="stat">
+          <div class="label">Sent to Datalab</div>
+          <div class="val ok">0</div>
+          <div class="note">100% local <code>fixture</code> reader</div>
+        </div>
+        <div class="stat">
+          <div class="label">Stored text_units</div>
+          <div class="val bad">42,807</div>
+          <div class="note">~778 units/page (avg <strong>1 char</strong>!)</div>
+        </div>
+        <div class="stat">
+          <div class="label">Audit events</div>
+          <div class="val acc">31</div>
+          <div class="note">Polling did not spam the log</div>
+        </div>
+      </div>
+
+      <div class="callout danger">
+        <strong>Biggest surprise uncovered during the audit</strong>
+        The local <code>fixture</code> extractor (<code>lopdf</code>) returned text with line breaks
+        between individual characters on your PDFs, and <code>units_from_text</code> split on every
+        single newline — creating up to <strong>1,277 one-character cards on a single page</strong>
+        (42,807 rows total for 55 pages). That is a major reason the document viewer looks broken
+        and sluggish right now.
+      </div>
+    </section>
+
+    <section id="issues">
+      <h2>All issues, ranked by importance</h2>
+      <p class="section-lead">
+        Combining every UX problem Ian called out in the walkthrough with the root-cause bugs found
+        in <code>src/services/ocr.rs</code>, <code>src/services/documents.rs</code>, and
+        <code>resources/js/pages/matters/Document.tsx</code>.
+      </p>
+
+      <div class="issue-list">
+
+        <article class="issue">
+          <div class="issue-head">
+            <span class="issue-rank">#1</span>
+            <span class="pill p0">P0 · Critical bug</span>
+            <h3>Text extraction turns pages into ~1,000 one-character “paragraphs”</h3>
+          </div>
+          <p>
+            On both real court PDFs you uploaded, <code>average unit length = 1 character</code>.
+            Every character/glyph break became its own database row and its own bordered card in the
+            right-hand viewer pane — breaking reading, search snippets, permalinks, cross-page joining,
+            and page performance all at once.
+          </p>
+          <div class="grid">
+            <div class="box">
+              <b>Why it happened</b>
+              <code>units_from_text()</code> in <code>src/services/ocr.rs</code> flattens every
+              single <code>\n</code> into a separate paragraph unit, and <code>lopdf</code> emits
+              per-character newlines for many Word/court PDFs.
+            </div>
+            <div class="box">
+              <b>Fix direction</b>
+              Never treat raw newlines as paragraph boundaries. Reconstruct paragraphs properly for
+              text-layer fallback, and for real OCR consume Datalab’s structured blocks + real word
+              bounding boxes instead of line-splitting text.
+            </div>
+          </div>
+        </article>
+
+        <article class="issue">
+          <div class="issue-head">
+            <span class="issue-rank">#2</span>
+            <span class="pill p0">P0 · Critical gap</span>
+            <h3>The Datalab OCR integration is only a skeleton — not wired end-to-end</h3>
+          </div>
+          <p>
+            Even if you turned on <code>OCR_PROVIDER=datalab</code> today, it would not do what the
+            spec expects yet:
+          </p>
+          <div class="grid">
+            <div class="box">
+              <b>What the code actually does</b>
+              <ul>
+                <li>Sends the <em>entire multi-page PDF</em> instead of splitting out 1 page first (comment assumes it’s split, code doesn’t split it).</li>
+                <li>Reads <code>body.get("output")</code> only and ignores real block/word bounding boxes and confidences.</li>
+                <li>Generates <em>fake evenly-spaced boxes</em> (<code>y = index / total</code>) and hardcoded <code>0.99</code> confidence.</li>
+                <li>Does not run the tested <code>lite</code> second read or preserve checkbox <code>&lt;input&gt;</code> states.</li>
+              </ul>
+            </div>
+            <div class="box">
+              <b>Standing gate (004-O01)</b>
+              <span class="pill tag-o">Open [O]</span> Before sending real case material to
+              Datalab’s cloud, you must rule on what material is allowed to leave the server
+              (synthetic-only stands until decided).
+            </div>
+          </div>
+        </article>
+
+        <article class="issue">
+          <div class="issue-head">
+            <span class="issue-rank">#3</span>
+            <span class="pill p0">P0 · Navigation &amp; UX</span>
+            <h3>No obvious way to exit a document (feels trapped on mobile &amp; desktop app)</h3>
+          </div>
+          <p>
+            Opening a document replaces the whole view with only a tiny muted matter-name link above
+            the <code>&lt;h1&gt;</code>. Without a browser Back button (e.g., mobile wrapper, desktop
+            app, or embedded pane), a user feels stranded unless they navigate back through Matters.
+          </p>
+          <div class="grid">
+            <div class="box">
+              <b>What it should feel like</b>
+              A persistent workspace header bar inside every pane: explicit <strong>← Back to [Matter]</strong>
+              button, breadcrumb trail (<code>Matters / Test matter / Motion to Compel</code>), and
+              an explicit <strong>Close pane</strong> control matching the approved Spec 005 shell.
+            </div>
+            <div class="box">
+              <b>Shell flow fix</b>
+              Keep the Matters list / document tree accessible in the sidebar so switching between
+              documents takes 1 click instead of bouncing in and out of full-page reloads.
+            </div>
+          </div>
+        </article>
+
+        <article class="issue">
+          <div class="issue-head">
+            <span class="issue-rank">#4</span>
+            <span class="pill p1">P1 · Product gap</span>
+            <h3>No way to remove, trash, or archive an uploaded document</h3>
+          </div>
+          <p>
+            Once a file is uploaded, it sits in the matter forever — even if uploaded by mistake or
+            during testing.
+          </p>
+          <div class="grid">
+            <div class="box">
+              <b>Why it was missing</b>
+              <code>02-schema-delta.md</code> deliberately omitted deletion paths to stay consistent
+              with retention/legal-hold law (no silent destruction of evidence).
+            </div>
+            <div class="box">
+              <b>Recommended resolution [P]</b>
+              Distinguish <strong>Intake Trash / Remove</strong> from <strong>Disposition</strong>:
+              <ul>
+                <li>Allow authorized roles (<code>org_admin</code>, <code>attorney</code>) to <strong>Archive / Remove</strong> a document out of the active list (soft-delete with <code>removed_at</code>, <code>removed_by</code>, reason, and audit event) — blocked if a legal hold applies later.</li>
+                <li>Permanent purge remains a separate, audited disposition flow once retention/holds ship.</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <article class="issue">
+          <div class="issue-head">
+            <span class="issue-rank">#5</span>
+            <span class="pill p1">P1 · Product gap</span>
+            <h3>Intake is PDF-only — real matters hold many file types</h3>
+          </div>
+          <p>
+            Real legal matters contain Word docs (<code>.docx</code>), spreadsheets
+            (<code>.xlsx</code>, <code>.csv</code>), audio recordings (<code>.mp3</code>,
+            <code>.m4a</code>, <code>.wav</code>), images, emails, and arbitrary exhibits. Rejecting
+            everything except PDF blocks real intake.
+          </p>
+          <div class="grid">
+            <div class="box">
+              <b>Core design shift</b>
+              <strong>Store first, process by capability.</strong> Every file belongs in the matter
+              with SHA-256, provenance, authorization, and audit — regardless of format. Processing
+              is a pluggable pipeline: OCR, text extraction, transcription, or <em>store &amp; preview only</em>.
+            </div>
+            <div class="box">
+              <b>See full proposal</b>
+              The <a href="#formats">Multi-Format Intake</a> section below maps each file family to
+              its storage, preview, and processing pipeline.
+            </div>
+          </div>
+        </article>
+
+        <article class="issue">
+          <div class="issue-head">
+            <span class="issue-rank">#6</span>
+            <span class="pill p1">P1 · Viewer visual bugs</span>
+            <h3>Document viewer looks broken: no real thumbnails &amp; awkward boxes below the PDF</h3>
+          </div>
+          <p>
+            Three layout flaws combine to make <code>Document.tsx</code> look unfinished:
+          </p>
+          <div class="grid">
+            <div class="box">
+              <b>No real page thumbnails</b>
+              The left rail renders plain rounded buttons saying <code>p.1</code>, <code>p.2</code>,
+              stretched awkwardly in the grid — no rendered preview images of the pages.
+            </div>
+            <div class="box">
+              <b>“Random boxes below the PDF”</b>
+              Below the <code>&lt;iframe&gt;</code> sits the bordered caption bar inside a
+              stretched <code>relative</code> grid cell; and with the 1-char extraction bug, the
+              right pane floods with hundreds of empty-looking small bordered boxes. Plus, clicking
+              a paragraph overlays the highlight box over the whole <code>&lt;section&gt;</code>
+              (including the caption bar) instead of strictly over the rendered page viewport.
+            </div>
+          </div>
+        </article>
+
+        <article class="issue">
+          <div class="issue-head">
+            <span class="issue-rank">#7</span>
+            <span class="pill p2">P2 · Misleading copy</span>
+            <h3>“N pages could not be searched” while pages are still being read</h3>
+          </div>
+          <p>
+            During processing, the matter header lumps <code>pending</code>, <code>processing</code>,
+            and <code>failed</code> together and tells the user those pages <em>“could not be
+            searched.”</em> That sounds like an error when the worker is simply still reading them.
+          </p>
+          <div class="grid">
+            <div class="box">
+              <b>Better copy</b>
+              Separate the three states plainly:
+              <br /><code>37 pages · 14 ready · 23 reading now</code>
+              <br />Only say <em>“could not be searched”</em> for <code>failed</code> or
+              unreadable pages (e.g., <code>· 1 failed — could not be searched</code>).
+            </div>
+            <div class="box">
+              <b>In search results</b>
+              If a user searches while processing is still running, say:
+              <em>“Results cover the 14 pages read so far. 23 pages are still being read.”</em>
+            </div>
+          </div>
+        </article>
+
+        <article class="issue">
+          <div class="issue-head">
+            <span class="issue-rank">#8</span>
+            <span class="pill p2">P2 · In-progress state</span>
+            <h3>Opening a document mid-processing has no live updates inside the viewer</h3>
+          </div>
+          <p>
+            Allowing users to open a document before processing completes is actually
+            <strong>good</strong> — they can immediately view the original PDF pages. What’s bad is
+            that <code>Document.tsx</code> does <em>not</em> poll for finished pages, so the text
+            pane sits frozen on <em>“Still being read…”</em> until a manual refresh.
+          </p>
+          <div class="grid">
+            <div class="box">
+              <b>Fix direction</b>
+              Add a slim progress banner at the top of the viewer when pages are active, live-update
+              each page thumbnail’s status dot and text pane as jobs finish, and keep original PDF
+              viewing instant from second zero.
+            </div>
+            <div class="box">
+              <b>Confirmed working</b>
+              <span class="pill ok">Fixed</span> Live polling on the Matter page
+              (<code>/matters/{matter}/progress</code>) and file-input reset already work cleanly
+              without spamming audit events.
+            </div>
+          </div>
+        </article>
+
+        <article class="issue">
+          <div class="issue-head">
+            <span class="issue-rank">#9</span>
+            <span class="pill p3">P3 · Performance</span>
+            <h3>Per-page job latency grows linearly across a document</h3>
+          </div>
+          <p>
+            In the queue logs, each page job got progressively slower (~0.5 s → 1.7 s/page even
+            for offline local parsing) because <code>process_page</code> reloads the entire PDF
+            from disk every page and re-runs <code>join_cross_page_paragraphs()</code> across all
+            pages after <em>every single page</em> (O(n²) DB reads).
+          </p>
+          <div class="grid">
+            <div class="box">
+              <b>Fix direction</b>
+              Split single pages once at upload (or cache per file), and run the cross-page join
+              pass <strong>once</strong> in the batch <code>finally</code> callback after all pages
+              finish (as Spec 004 originally intended in <code>004-D10</code>).
+            </div>
+            <div class="box">
+              <b>Why it matters</b>
+              For a 300-page filing, O(n²) joining turns seconds of work into minutes of wasted
+              database queries.
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <section id="ocr">
+      <h2>What “Reading” &amp; OCR actually do right now</h2>
+      <p class="section-lead">
+        Direct answer to: <em>“Are we sending all these individual pages to Datalab? What does
+        ‘reading’ mean in this context?”</em>
+      </p>
+
+      <div class="callout info">
+        <strong>Short answer: NO — nothing is being sent to Datalab right now.</strong>
+        <code>OCR_PROVIDER</code> is unset in your local <code>.env</code>, so the app automatically
+        selects the offline <code>fixture</code> reader (<code>lopdf</code>), even though
+        <code>DATALAB_API_KEY</code> is present in <code>.env</code>. Your two uploaded court PDFs
+        never left your Mac.
+      </div>
+
+      <div class="pipeline">
+        <div class="step">
+          <div class="num">STEP 1 · UPLOAD</div>
+          <h4>Validate &amp; deduplicate</h4>
+          <p>Checks PDF header, parses with <code>lopdf</code>, rejects encrypted / empty / &gt;500p, computes SHA-256 to block duplicates inside the same matter.</p>
+        </div>
+        <div class="step">
+          <div class="num">STEP 2 · STORE</div>
+          <h4>Save original unchanged</h4>
+          <p>Writes exact bytes to <code>storage/app/private/matters/{matter_id}/{file_id}.pdf</code>. No public URL ever exists.</p>
+        </div>
+        <div class="step">
+          <div class="num">STEP 3 · QUEUE</div>
+          <h4>1 job per page</h4>
+          <p>Inserts 1 <code>document_pages</code> row per page (status <code>pending</code>) and dispatches <code>ProcessDocumentPage</code> jobs into Postgres <code>jobs</code>.</p>
+        </div>
+        <div class="step warn">
+          <div class="num">STEP 4 · “READING”</div>
+          <h4>Run OCR provider</h4>
+          <p>Currently runs local <code>fixture</code> (<code>lopdf::extract_text</code>). If <code>OCR_PROVIDER=datalab</code> were set, it would POST to Datalab’s <code>/api/v1/convert</code> API.</p>
+        </div>
+        <div class="step bad">
+          <div class="num">STEP 5 · SAVE UNITS</div>
+          <h4>Split &amp; store text</h4>
+          <p>Writes an immutable <code>ocr_runs</code> row + <code>text_units</code>. <strong>Bug today:</strong> splits on every <code>\n</code>, creating 1-char rows.</p>
+        </div>
+        <div class="step">
+          <div class="num">STEP 6 · JOIN</div>
+          <h4>Cross-page pass</h4>
+          <p>Checks adjacent pages; if page N ends mid-sentence and page N+1 starts lowercase, stamps a shared <code>cross_page_group</code> UUID.</p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Aspect</th>
+              <th><code>fixture</code> (running today)</th>
+              <th><code>datalab</code> (written, incomplete)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Where it runs</td>
+              <td>100% locally in Rust (<code>lopdf</code>)</td>
+              <td>Cloud API: <code>POST https://www.datalab.to/api/v1/convert</code> (header <code>X-API-Key</code>)</td>
+            </tr>
+            <tr>
+              <td>Data leaves server?</td>
+              <td><strong>No</strong> — offline</td>
+              <td><strong>Yes</strong> — governed by open decision <strong>004-O01</strong></td>
+            </tr>
+            <tr>
+              <td>Works on scans / images?</td>
+              <td>No — image-only PDFs return <code>blank</code></td>
+              <td>Yes — OCR engine built for scans &amp; layouts</td>
+            </tr>
+            <tr>
+              <td>Configured settings</td>
+              <td>Text layer only; <code>FIXTURE_FAIL</code> triggers test failure</td>
+              <td><code>output_format=markdown</code>, <code>mode=balanced</code>, <code>extras=exact_transcription,word_bboxes</code> (~1.8¢/page in Dec 27 synthetic test; <code>lite</code> was 0.15¢/page)</td>
+            </tr>
+            <tr>
+              <td>Real gaps in code today</td>
+              <td>Per-character newlines create 1-char units</td>
+              <td>Sends full PDF instead of 1 split page; reads <code>output</code> instead of real blocks/<code>word_bboxes</code>; fakes bounding boxes &amp; <code>0.99</code> confidence; no <code>lite</code> second read; checkboxes not preserved</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="storage">
+      <h2>How the information is stored</h2>
+      <p class="section-lead">
+        Every record carries <code>org_id</code> and <code>matter_id</code> so tenant isolation is
+        enforced directly on the row. Originals are immutable; re-reads create new runs rather than
+        overwriting old ones.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Table / Location</th>
+              <th>One row per…</th>
+              <th>What it holds</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>storage/app/private/matters/{matter}/{file}.pdf</code></td>
+              <td>Uploaded file</td>
+              <td>Exact unchanged bytes, served only through authorized handler routes (never public URLs). Cached single-page splits live under <code>.../pages/{file}/{n}.pdf</code>.</td>
+            </tr>
+            <tr>
+              <td><code>files</code></td>
+              <td>Uploaded file</td>
+              <td>Original filename, <code>stored_path</code>, SHA-256 digest (unique per matter for dedupe), byte size, page count, uploader.</td>
+            </tr>
+            <tr>
+              <td><code>documents</code></td>
+              <td>Logical document</td>
+              <td>Points to a <code>file_id</code> plus <code>page_start</code>–<code>page_end</code> (lets future splitting carve one PDF into multiple documents without moving files).</td>
+            </tr>
+            <tr>
+              <td><code>document_pages</code></td>
+              <td>Page of a document</td>
+              <td><code>page_number</code>, <code>status</code> (<code>pending</code> / <code>processing</code> / <code>read</code> / <code>blank</code> / <code>failed</code> / <code>reviewed</code>), <code>failure_reason</code>.</td>
+            </tr>
+            <tr>
+              <td><code>ocr_runs</code></td>
+              <td>OCR read attempt</td>
+              <td><code>provider</code>, <code>mode</code>, full <code>raw_response</code> (<code>jsonb</code>), timestamp. A retry or re-read creates a <strong>new</strong> run; old runs stay intact for permanent citations.</td>
+            </tr>
+            <tr>
+              <td><code>text_units</code></td>
+              <td>Paragraph / heading</td>
+              <td>Original OCR <code>text</code> (immutable), optional <code>corrected_text</code> beside it, reading order <code>sequence</code>, <code>bbox</code> (normalized x/y/w/h), <code>confidence</code>, <code>needs_check</code> flag, <code>cross_page_group</code> UUID.</td>
+            </tr>
+            <tr>
+              <td><code>audit_events</code></td>
+              <td>Sensitive read/write/denial</td>
+              <td>Append-only, hash-chained log written exclusively through <code>AuditLogger</code>. Never stores document text, file bytes, or API keys.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="formats">
+      <h2>Proposal: supporting all document types <span class="pill tag-p">Proposed [P]</span></h2>
+      <p class="section-lead">
+        Right now upload hard-rejects anything that isn’t a PDF. Instead, separate <strong>storage
+        (accept everything safely)</strong> from <strong>processing (run the right pipeline for each
+        format)</strong>.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>File type</th>
+              <th>Pipeline</th>
+              <th>Preview / UI</th>
+              <th>What gets stored for search &amp; citations</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>PDF (born-digital)</td>
+              <td>Page-level OCR / structured text extraction (local or Datalab per 004-O01)</td>
+              <td>Rendered page image + thumbnails + synced text pane</td>
+              <td><code>document_pages</code> + paragraph <code>text_units</code> with page &amp; real bboxes</td>
+            </tr>
+            <tr>
+              <td>PDF (scanned) &amp; images (<code>.png</code>, <code>.jpg</code>, <code>.tiff</code>)</td>
+              <td>OCR provider (Datalab once 004-O01 cleared)</td>
+              <td>Page/image preview + extracted text + boxes</td>
+              <td><code>ocr_runs</code> + <code>text_units</code> with word/block provenance</td>
+            </tr>
+            <tr>
+              <td>Word / RTF / Text (<code>.docx</code>, <code>.txt</code>, <code>.md</code>)</td>
+              <td>Native structured extractor (headings, paragraphs, tables) — no OCR needed</td>
+              <td>Clean structured reader + original download</td>
+              <td>Paragraph / section <code>text_units</code> anchored by section &amp; index</td>
+            </tr>
+            <tr>
+              <td>Spreadsheets (<code>.xlsx</code>, <code>.csv</code>)</td>
+              <td>Sheet/row parser (formulas + values metadata)</td>
+              <td>Read-only table grid with sheet tabs + original download</td>
+              <td>Sheet summaries + searchable cell/row spans (anchored by sheet + row/col)</td>
+            </tr>
+            <tr>
+              <td>Audio / Video (<code>.mp3</code>, <code>.m4a</code>, <code>.wav</code>, <code>.mp4</code>)</td>
+              <td>Speech-to-text transcription job (diarized segments with timestamps)</td>
+              <td>Media player synced to clickable timestamped transcript</td>
+              <td>Segment <code>text_units</code> anchored by <code>start_ms</code>–<code>end_ms</code> + speaker</td>
+            </tr>
+            <tr>
+              <td>Emails (<code>.eml</code>, <code>.msg</code>) &amp; attachments</td>
+              <td>Header + body parser; child attachments registered as linked documents</td>
+              <td>Email header card + body + attachment list</td>
+              <td>Metadata + body units; attachments run their own type pipeline</td>
+            </tr>
+            <tr>
+              <td>Any other file (archives, CAD, proprietary)</td>
+              <td><strong>Store only</strong> (status: <code>stored</code> — clearly labeled “not searchable”)</td>
+              <td>File card with metadata, SHA-256, and authorized download</td>
+              <td><code>files</code> + <code>documents</code> metadata only (no fake processing errors)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="plan">
+      <h2>Proposed next steps (brief → mockup → approval → code)</h2>
+      <p class="section-lead">
+        Keeping fixes tight and sequenced so we fix the broken experience before adding new surface
+        area. Nothing starts coding until you approve the order and open decisions.
+      </p>
+
+      <div class="phase">
+        <div class="phase-head">
+          <h3>Phase A — Decisions needed from Ian</h3>
+          <span class="pill tag-o">Stop gate</span>
+        </div>
+        <ul>
+          <li><strong>Document removal rule:</strong> Approve soft-delete / <em>Archive &amp; Trash</em> (authorized role + reason + audit event; blocked by legal holds later) so users aren’t stuck with accidental uploads forever.</li>
+          <li><strong>Real case material to cloud (004-O01):</strong> Confirm whether Datalab / cloud transcription may receive real case documents, or synthetic-only for now (if local-only, we pick a local OCR + Whisper strategy).</li>
+          <li><strong>Multi-format launch priority:</strong> Confirm Phase 1 set (e.g., PDF + images + <code>.docx</code> + <code>.xlsx/.csv</code> + audio + store-only fallback).</li>
+        </ul>
+      </div>
+
+      <div class="phase">
+        <div class="phase-head">
+          <h3>Phase B — Fix intake core &amp; viewer UX (mockup first, then code)</h3>
+          <span class="pill p0">Highest impact</span>
+        </div>
+        <ul>
+          <li><strong>Fix 1-char extraction bug immediately</strong> and re-process the two local test PDFs so paragraph units are real paragraphs (~10–25/page instead of 1,000+).</li>
+          <li><strong>Mockup + rebuild <code>Document.tsx</code> &amp; <code>Show.tsx</code> inside the Spec 005 shell:</strong>
+            persistent Back / breadcrumb / Close-pane bar, clean sidebar matter tree, real rendered page thumbnails, properly scoped highlight overlay over the page viewport (no stray boxes), inline live progress inside the viewer, and a clean document action menu (<em>Download · Rename · Remove/Archive</em>).</li>
+          <li><strong>Fix misleading coverage copy:</strong> separate <em>Reading now</em> from <em>Failed / could not be searched</em> across matter header, doc rows, and search results.</li>
+          <li><strong>Fix O(n²) job performance:</strong> split pages once on upload and run cross-page joining once in the batch completion callback.</li>
+        </ul>
+      </div>
+
+      <div class="phase">
+        <div class="phase-head">
+          <h3>Phase C — Real OCR pipeline &amp; viewer precision</h3>
+          <span class="pill p1">Trustworthiness</span>
+        </div>
+        <ul>
+          <li>Wire <code>datalab_read</code> properly: single split page per request, parse real blocks + <code>word_bboxes</code> + derived word confidences, preserve checkboxes, keep raw JSON on <code>ocr_runs</code>, and add the optional <code>lite</code> second read (gated by 004-O01).</li>
+          <li>Render real PDF page images/thumbnails (decide between server-rendered PNG thumbnails via <code>pdftoppm</code>/Poppler vs. <code>pdfjs-dist</code> after a 390px mobile test).</li>
+        </ul>
+      </div>
+
+      <div class="phase">
+        <div class="phase-head">
+          <h3>Phase D — Multi-format intake spine</h3>
+          <span class="pill p2">Capability expansion</span>
+        </div>
+        <ul>
+          <li>Relax upload validation to accept all safe file types with a clear size limit and <code>mime_type</code> / <code>pipeline</code> column on <code>files</code> / <code>documents</code>.</li>
+          <li>Add status <code>stored</code> (“Stored — preview/download only, not searchable”) immediately so nothing is rejected just for not being a PDF.</li>
+          <li>Roll out pluggable processors in order: Word (<code>.docx</code>) → Spreadsheets (<code>.xlsx</code>/<code>.csv</code>) → Audio transcription → Images (OCR) → Email + attachments.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="qa">
+      <h2>Direct answers to your questions</h2>
+      <div class="qa">
+        <div class="qa-item">
+          <h3>Should users be able to click into a document before processing finishes?</h3>
+          <p>
+            <strong>Yes</strong> — opening the original PDF immediately is useful, especially for a
+            50-page filing. What needs fixing is the state inside the viewer: live polling so pages
+            appear as they finish, clear <em>“Page 7 of 37 · still reading”</em> status instead of a
+            static empty box, and a notice on search until all pages are ready.
+          </p>
+        </div>
+        <div class="qa-item">
+          <h3>Are we sending pages to Datalab right now?</h3>
+          <p>
+            <strong>No.</strong> <code>OCR_PROVIDER</code> isn’t set in <code>.env</code>, so the
+            app defaults to the local offline <code>fixture</code> text-layer reader (<code>lopdf</code>).
+            Nothing from either uploaded PDF left your machine.
+          </p>
+        </div>
+        <div class="qa-item">
+          <h3>Why do the left thumbnails just say “p.1”, “p.2”?</h3>
+          <p>
+            They are placeholder buttons — no page thumbnail renderer has been implemented yet.
+            Spec 004 left the PDF renderer decision open (<code>pdfjs-dist</code> vs. server-side
+            image rendering) pending a 390px mobile test.
+          </p>
+        </div>
+        <div class="qa-item">
+          <h3>Why were there random boxes below the PDF?</h3>
+          <p>
+            Two things combined: (1) below the <code>&lt;iframe&gt;</code> sits a bordered status
+            bar inside a CSS grid cell that stretches vertically to match the neighboring column,
+            and (2) the 1-character splitting bug turned a normal page into ~1,000 tiny bordered
+            cards in the right pane. Highlight overlays are also positioned relative to the outer
+            <code>&lt;section&gt;</code> rather than strictly over the page viewport.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Generated 2026-12-30 on <code>feat/document-intake</code> · Sources:
+      <code>src/services/ocr.rs</code>, <code>src/services/documents.rs</code>,
+      <code>src/http/handlers/documents.rs</code>, <code>resources/js/pages/matters/Document.tsx</code>,
+      <code>resources/js/pages/matters/Show.tsx</code>,
+      <code>dev-journal/domain-knowledge/datalab-ocr.md</code>,
+      <code>specs/004-document-intake/00-brief.md</code>, and local DB counts.
+      No document text content was copied into this report.
+    </footer>
+  </div>
+</body>
+</html>

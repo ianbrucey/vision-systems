@@ -73,8 +73,8 @@ export default function ResetPassword() {
                 </button>
             </form>
 
-            <p className="mt-6 text-center text-sm text-[#93a4bd]">
-                <Link href="/login" className="text-[#5b8def] hover:underline">
+            <p className="mt-6 text-center text-sm text-mut">
+                <Link href="/login" className="text-acc hover:underline">
                     Back to sign in
                 </Link>
             </p>

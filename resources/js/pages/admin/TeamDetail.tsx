@@ -1,13 +1,7 @@
 import { router, useForm, usePage } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 
-import {
-    Field,
-    StatusBanner,
-    inputClass,
-    primaryButtonClass,
-    secondaryButtonClass,
-} from '../../components/ui';
+import { Field, StatusBanner, inputClass, primaryButtonClass, secondaryButtonClass } from '../../components/ui';
 import Authenticated from '../../layouts/Authenticated';
 import type { SharedProps } from '../../types';
 
@@ -49,11 +43,7 @@ export default function TeamDetail() {
     }
 
     function deleteTeam() {
-        if (
-            window.confirm(
-                `Delete team ${props.team.name}? Its members keep their accounts.`,
-            )
-        ) {
+        if (window.confirm(`Delete team ${props.team.name}? Its members keep their accounts.`)) {
             router.delete(`/admin/teams/${props.team.id}`);
         }
     }
@@ -61,7 +51,7 @@ export default function TeamDetail() {
     return (
         <Authenticated>
             <h1 className="text-xl font-semibold">{props.team.name}</h1>
-            <p className="mt-1 text-sm text-[#93a4bd]">
+            <p className="mt-1 text-sm text-mut">
                 {props.members.length} {props.members.length === 1 ? 'member' : 'members'}
             </p>
 
@@ -69,7 +59,7 @@ export default function TeamDetail() {
                 <StatusBanner status={props.status} />
             </div>
 
-            <section className="rounded-xl border border-[#22304d] bg-[#111c30] p-5">
+            <section className="rounded-xl border border-line-strong bg-glass-2 p-5">
                 <h2 className="font-medium">Rename</h2>
                 <form onSubmit={submitRename} noValidate className="mt-4">
                     <Field label="Name" htmlFor="name" error={rename.errors.name}>
@@ -81,31 +71,23 @@ export default function TeamDetail() {
                             className={inputClass}
                         />
                     </Field>
-                    <button
-                        type="submit"
-                        disabled={rename.processing}
-                        className={`${primaryButtonClass} mt-6`}
-                    >
+                    <button type="submit" disabled={rename.processing} className={`${primaryButtonClass} mt-6`}>
                         Save name
                     </button>
                 </form>
             </section>
 
-            <section className="mt-6 rounded-xl border border-[#22304d] bg-[#111c30] p-5">
+            <section className="mt-6 rounded-xl border border-line-strong bg-glass-2 p-5">
                 <h2 className="font-medium">Add a member</h2>
                 {props.candidates.length === 0 ? (
-                    <p className="mt-4 text-sm text-[#93a4bd]">
-                        Everyone in your organization is already on this team.
-                    </p>
+                    <p className="mt-4 text-sm text-mut">Everyone in your organization is already on this team.</p>
                 ) : (
                     <form onSubmit={submitAddMember} noValidate className="mt-4">
                         <Field label="Person" htmlFor="user_id" error={addMember.errors.user_id}>
                             <select
                                 id="user_id"
                                 value={addMember.data.user_id}
-                                onChange={(event) =>
-                                    addMember.setData('user_id', event.target.value)
-                                }
+                                onChange={(event) => addMember.setData('user_id', event.target.value)}
                                 className={inputClass}
                             >
                                 <option value="" disabled>
@@ -118,21 +100,17 @@ export default function TeamDetail() {
                                 ))}
                             </select>
                         </Field>
-                        <button
-                            type="submit"
-                            disabled={addMember.processing}
-                            className={`${primaryButtonClass} mt-6`}
-                        >
+                        <button type="submit" disabled={addMember.processing} className={`${primaryButtonClass} mt-6`}>
                             Add member
                         </button>
                     </form>
                 )}
             </section>
 
-            <section className="mt-6 overflow-x-auto rounded-xl border border-[#22304d] bg-[#111c30]">
+            <section className="mt-6 overflow-x-auto rounded-xl border border-line-strong bg-glass-2">
                 <table className="w-full text-left text-sm">
                     <thead>
-                        <tr className="border-b border-[#22304d] text-xs uppercase tracking-wide text-[#93a4bd]">
+                        <tr className="border-b border-line-strong text-xs uppercase tracking-wide text-mut">
                             <th className="px-4 py-3 font-medium">Name</th>
                             <th className="px-4 py-3 font-medium">Email</th>
                             <th className="px-4 py-3 font-medium">Role</th>
@@ -144,21 +122,21 @@ export default function TeamDetail() {
                     <tbody>
                         {props.members.length === 0 && (
                             <tr>
-                                <td colSpan={4} className="px-4 py-6 text-center text-[#93a4bd]">
+                                <td colSpan={4} className="px-4 py-6 text-center text-mut">
                                     No members yet.
                                 </td>
                             </tr>
                         )}
                         {props.members.map((member) => (
-                            <tr key={member.id} className="border-b border-[#22304d] last:border-0">
+                            <tr key={member.id} className="border-b border-line-strong last:border-0">
                                 <td className="px-4 py-3">{member.name}</td>
-                                <td className="px-4 py-3 text-[#93a4bd]">{member.email}</td>
+                                <td className="px-4 py-3 text-mut">{member.email}</td>
                                 <td className="px-4 py-3">{member.role ?? '—'}</td>
                                 <td className="px-4 py-3 text-right">
                                     <button
                                         type="button"
                                         onClick={() => removeMember(member)}
-                                        className="text-[#e8a0a0] hover:underline"
+                                        className="text-bad hover:underline"
                                     >
                                         Remove
                                     </button>
@@ -169,16 +147,10 @@ export default function TeamDetail() {
                 </table>
             </section>
 
-            <section className="mt-6 rounded-xl border border-[#3a1d1d] bg-[#111c30] p-5">
-                <h2 className="font-medium text-[#e8a0a0]">Delete this team</h2>
-                <p className="mt-1 text-sm text-[#93a4bd]">
-                    Memberships go with the team. Member accounts are untouched.
-                </p>
-                <button
-                    type="button"
-                    onClick={deleteTeam}
-                    className={`${secondaryButtonClass} mt-4`}
-                >
+            <section className="mt-6 rounded-xl border border-bad bg-glass-2 p-5">
+                <h2 className="font-medium text-bad">Delete this team</h2>
+                <p className="mt-1 text-sm text-mut">Memberships go with the team. Member accounts are untouched.</p>
+                <button type="button" onClick={deleteTeam} className={`${secondaryButtonClass} mt-4`}>
                     Delete team
                 </button>
             </section>

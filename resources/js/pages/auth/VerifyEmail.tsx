@@ -15,13 +15,12 @@ export default function VerifyEmail() {
     return (
         <Guest>
             <h1 className="text-xl font-semibold">Verify your email</h1>
-            <p className="mt-2 text-sm text-[#93a4bd]">
-                Thanks for creating your account. Before you continue, please check your email
-                for a verification link.
+            <p className="mt-2 text-sm text-mut">
+                Thanks for creating your account. Before you continue, please check your email for a verification link.
             </p>
-            <p className="mt-2 text-sm text-[#93a4bd]">
-                We sent the link to <span className="text-[#e8eef7]">{props.email}</span>. If you
-                did not receive it, we can send it again.
+            <p className="mt-2 text-sm text-mut">
+                We sent the link to <span className="text-txt">{props.email}</span>. If you did not receive it, we can
+                send it again.
             </p>
 
             <div className="mt-6">

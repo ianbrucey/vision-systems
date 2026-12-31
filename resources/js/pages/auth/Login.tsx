@@ -21,7 +21,7 @@ export default function Login() {
     return (
         <Guest>
             <h1 className="text-xl font-semibold">Sign in</h1>
-            <p className="mt-1 text-sm text-[#93a4bd]">Welcome back to Vision Systems.</p>
+            <p className="mt-1 text-sm text-mut">Welcome back to Vision Systems.</p>
 
             <div className="mt-6">
                 <StatusBanner status={props.status} />
@@ -51,16 +51,16 @@ export default function Login() {
                 </Field>
 
                 <div className="mt-4 flex items-center justify-between text-sm">
-                    <label className="flex items-center gap-2 text-[#93a4bd]">
+                    <label className="flex items-center gap-2 text-mut">
                         <input
                             type="checkbox"
                             checked={data.remember}
                             onChange={(event) => setData('remember', event.target.checked)}
-                            className="size-4 accent-[#5b8def]"
+                            className="size-4 accent-acc"
                         />
                         Remember me
                     </label>
-                    <Link href="/forgot-password" className="text-[#5b8def] hover:underline">
+                    <Link href="/forgot-password" className="text-acc hover:underline">
                         Forgot password?
                     </Link>
                 </div>
@@ -70,9 +70,9 @@ export default function Login() {
                 </button>
             </form>
 
-            <p className="mt-6 text-center text-sm text-[#93a4bd]">
+            <p className="mt-6 text-center text-sm text-mut">
                 Registration is by invitation only.{' '}
-                <Link href="/register" className="text-[#5b8def] hover:underline">
+                <Link href="/register" className="text-acc hover:underline">
                     Have an invite?
                 </Link>
             </p>
